@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rubric Garden v3</title>
+<title>Rubric Garden v4</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='translate(20 20)'%3E%3Ccircle r='6.2' cy='-10.5' fill='%23f49ac1'/%3E%3Ccircle r='6.2' cy='-10.5' fill='%23b8aef5' transform='rotate(72)'/%3E%3Ccircle r='6.2' cy='-10.5' fill='%238fdcbb' transform='rotate(144)'/%3E%3Ccircle r='6.2' cy='-10.5' fill='%23ffc9a3' transform='rotate(216)'/%3E%3Ccircle r='6.2' cy='-10.5' fill='%23f7b3d2' transform='rotate(288)'/%3E%3Ccircle r='5.4' fill='%23ffe08a'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -347,6 +347,14 @@ body.wfmode #gardenBack{width:2.7rem;opacity:1;transform:none;pointer-events:aut
 #gardenBack svg{display:block;width:2.7rem;height:2.7rem;filter:drop-shadow(0 4px 6px rgba(110,52,62,.45));transition:transform .5s ease} #gardenBack:hover svg{transform:rotate(72deg) scale(1.1)}
 /* the tab capsule fades back in only after the tabs have unfolded, so it is never seen in the wrong place */
 #tabInk{transition:transform .5s cubic-bezier(.3,1.25,.45,1),width .5s cubic-bezier(.3,1.25,.45,1),height .3s ease,opacity .3s ease .45s} body.wfmode #tabInk{transition-delay:0s}
+/* three places, one open at a time: Rubric Garden, Integration Garden, Iteration Garden. The two that are closed each fold into a glass flower in their own colour, and clicking a flower opens that place */
+#tabs button.wf{gap:0} #tabs button.wf .wfl{display:inline-block;max-width:24rem;overflow:hidden;white-space:nowrap;transition:max-width .55s cubic-bezier(.4,0,.2,1),opacity .3s ease}
+#tabs button.wf .wff{display:block;flex:none;width:0;height:0;opacity:0;transform:scale(.2) rotate(-140deg);filter:drop-shadow(0 4px 6px rgba(63,51,150,.4));transition:width .5s cubic-bezier(.3,1.3,.5,1),opacity .35s ease,transform .65s cubic-bezier(.3,1.5,.5,1)}
+#tabs button.wf.wf:not(.on){background:none;border-color:transparent;box-shadow:none;padding:0 .1rem;margin-bottom:.45rem;overflow:visible;position:relative;top:-.45rem}
+#tabs button.wf.wf:not(.on):hover{background:none}
+#tabs button.wf:not(.on) .wfl{max-width:0;opacity:0} #tabs button.wf:not(.on) .wff{width:2.7rem;height:2.7rem;opacity:1;transform:none} #tabs button.wf:not(.on):hover .wff{transform:rotate(72deg) scale(1.1)}
+#tabs button.wf.it .wff{filter:drop-shadow(0 4px 6px rgba(20,97,74,.4))}
+@media (prefers-reduced-motion:reduce){#tabs button.wf .wff,#tabs button.wf .wfl{transition:none}}
 /* rubric cards in the library carry their own delete button */
 .rwrap{position:relative;display:grid} .rwrap .rcard{width:100%;padding-right:2.7rem} .rdel{position:absolute;top:.45rem;right:.45rem}
 .rdel:hover{background:#ffe0e0;color:#9b1c1c}
@@ -414,7 +422,8 @@ blockquote{background:rgba(255,255,255,.5);border-left:4px solid #c9828a}
       <button type="button" data-tab="map">Map</button>
       <button type="button" data-tab="rules">House rules</button>
       <button type="button" data-tab="setup">Set up</button>
-      <button type="button" data-tab="intake" class="wf">Project Integration Workflow</button>
+      <button type="button" data-tab="intake" class="wf" data-garden="Integration Garden" title="Project Integration Workflow"><span class="wfl">Project Integration Workflow</span></button>
+      <button type="button" data-tab="iterate" class="wf it" data-garden="Iteration Garden" title="Iteration Lab"><span class="wfl">Iteration Lab</span></button>
     </nav>
     <div class="toolsr">
       <span id="saveState" class="save"></span>
@@ -432,6 +441,7 @@ blockquote{background:rgba(255,255,255,.5);border-left:4px solid #c9828a}
   <section id="tab-rubric" hidden></section>
   <section id="tab-library" hidden></section>
   <section id="tab-intake" hidden></section>
+  <section id="tab-iterate" hidden></section>
   <section id="tab-map" hidden></section>
   <section id="tab-rules" hidden></section>
   <section id="tab-setup" hidden></section>
@@ -442,6 +452,12 @@ blockquote{background:rgba(255,255,255,.5);border-left:4px solid #c9828a}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="map.js"></script>
 <script src="intake.js"></script>
+<script src="iterate.js"></script>
+<script src="lala-seed.js"></script>
+<script src="iterate-holes.js"></script>
+<script src="binder/binder-data.js"></script>
+<script src="iterate-binder.js"></script>
+<script src="iterate-ux.js"></script>
 <script src="timer.js"></script>
 <script>
 'use strict';
@@ -1629,12 +1645,14 @@ function renderSave() {
   el.title = cls === 'warn' && !DBX.col ? 'Your work stays in this browser on this device. Use Download backup on the My rubric tab to keep a copy.' : '';
 }
 function setTab(t) { S.tab = t; try { history.replaceState(null, '', '#' + t); } catch (e) { } saveLocal(); renderAll(); window.scrollTo(0, 0); }
-const TABS = ['load', 'draft', 'rubric', 'library', 'intake', 'map', 'rules', 'setup'];
+const TABS = ['load', 'draft', 'rubric', 'library', 'intake', 'iterate', 'map', 'rules', 'setup'];
+/* the Iteration Lab tab lives in iterate.js beside this page */
+const iterateOrNote = () => typeof renderIterate === 'function' ? renderIterate() : setKids($('#tab-iterate'), h('div', { class: 'card start' }, h('h2', null, 'Iteration Lab did not load'), h('p', null, 'This tab lives in a second file, iterate.js, that sits beside this page. This copy does not have it. Every other tab works as usual.')));
 /* the Expert intake tab lives in intake.js beside this page, the same way the Map tab lives in map.js */
 const intakeOrNote = () => typeof renderIntake === 'function' ? renderIntake() : setKids($('#tab-intake'), h('div', { class: 'card start' }, h('h2', null, 'Project Integration Workflow did not load'), h('p', null, 'This tab lives in a second file, intake.js, that sits beside this page. This copy does not have it. Every other tab works as usual.')));
 /* the Map tab lives in map.js beside this page; a copy of this file on its own shows a note instead */
 const mapOrNote = () => typeof renderMap === 'function' ? renderMap() : setKids($('#tab-map'), h('div', { class: 'card start' }, h('h2', null, 'The map did not load'), h('p', null, 'The Map tab lives in a second file, map.js, that sits beside this page. This copy does not have it. Every other tab works as usual.')));
-function renderAll() { if (!TABS.includes(S.tab)) S.tab = 'draft'; renderTop(); for (const t of TABS) $('#tab-' + t).hidden = S.tab !== t; ({ load: renderLoad, draft: renderDraft, rubric: renderRubric, library: renderLibrary, intake: intakeOrNote, map: mapOrNote, rules: renderRules, setup: renderSetup })[S.tab](); }
+function renderAll() { if (!TABS.includes(S.tab)) S.tab = 'draft'; renderTop(); for (const t of TABS) $('#tab-' + t).hidden = S.tab !== t; ({ load: renderLoad, draft: renderDraft, rubric: renderRubric, library: renderLibrary, intake: intakeOrNote, iterate: iterateOrNote, map: mapOrNote, rules: renderRules, setup: renderSetup })[S.tab](); }
 
 /* ============ tab 1: load ============ */
 function renderReading() { const el = $('#reading'); if (!el) return; setKids(el, S.reading ? h('div', { class: 'working' }, h('span', { class: 'spin' }), S.reading.msg + (S.reading.total ? ' (' + (S.reading.done + 1) + ' of ' + S.reading.total + ')' : '')) : ''); }
@@ -2544,12 +2562,17 @@ boot();
   let petals = ''; for (let j = 0; j < 5; j++) petals += '<ellipse cx="12" cy="6.4" rx="4.3" ry="5.4" transform="rotate(' + (j * 72) + ' 12 12)"/>';
   back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="gbk" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#f6b9c4" stop-opacity=".92"/><stop offset="1" stop-color="#b25f6c" stop-opacity=".96"/></radialGradient></defs><g fill="url(#gbk)" stroke="rgba(255,255,255,.95)" stroke-width=".7">' + petals + '</g><circle cx="12" cy="12" r="3" fill="#ffe9a8" stroke="rgba(255,255,255,.9)" stroke-width=".6"/><ellipse cx="10.9" cy="10.8" rx="1.1" ry=".7" fill="#fff" opacity=".85"/></svg>';
   row.insertBefore(back, nav);
-  let last = 'draft', on = null;
+  /* the same glass flower, in lilac and in mint, for the two workflow tabs when they are closed */
+  const bloom = (id, a, b) => '<svg class="wff" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="' + a + '" stop-opacity=".92"/><stop offset="1" stop-color="' + b + '" stop-opacity=".96"/></radialGradient></defs><g fill="url(#' + id + ')" stroke="rgba(255,255,255,.95)" stroke-width=".7">' + petals + '</g><circle cx="12" cy="12" r="3" fill="#ffe9a8" stroke="rgba(255,255,255,.9)" stroke-width=".6"/><ellipse cx="10.9" cy="10.8" rx="1.1" ry=".7" fill="#fff" opacity=".85"/></svg>';
+  nav.querySelectorAll('button.wf').forEach((x, i) => { const it = x.classList.contains('it'); x.insertAdjacentHTML('afterbegin', bloom('gwf' + i, it ? '#b9ecd6' : '#cfc6fb', it ? '#1f9d78' : '#6f63d2')); x.setAttribute('aria-label', x.title); });
+  let last = 'draft', on = null, shown = '';
   const sync = () => {
-    const b = nav.querySelector('button.on'); if (!b) return; const wf = b.classList.contains('wf'); if (!wf && b.dataset.tab) last = b.dataset.tab; if (wf === on) return;
-    const first = on === null; on = wf; document.body.classList.toggle('wfmode', wf); back.tabIndex = wf ? 0 : -1; back.setAttribute('aria-hidden', String(!wf));
+    const b = nav.querySelector('button.on'); if (!b) return; const wf = b.classList.contains('wf'); if (!wf && b.dataset.tab) last = b.dataset.tab;
+    /* each workflow tab names its own garden; the Iteration Lab also gets its own mint backdrop */
+    const txt = wf ? (b.dataset.garden || 'Integration Garden') : 'Rubric Garden'; document.body.classList.toggle('itmode', wf && b.dataset.tab === 'iterate'); if (wf === on && txt === shown) return;
+    const first = on === null; on = wf; shown = txt; document.body.classList.toggle('wfmode', wf); back.tabIndex = wf ? 0 : -1; back.setAttribute('aria-hidden', String(!wf));
     nav.querySelectorAll('button:not(.wf)').forEach(x => { x.tabIndex = wf ? -1 : 0; });
-    const txt = wf ? 'Integration Garden' : 'Rubric Garden'; if (first) name.textContent = txt; else { name.classList.add('swap'); setTimeout(() => { name.textContent = txt; name.classList.remove('swap'); }, 230); }
+    if (first) name.textContent = txt; else { name.classList.add('swap'); setTimeout(() => { name.textContent = txt; name.classList.remove('swap'); }, 230); }
     if (typeof setTopH === 'function') setTimeout(setTopH, 650);
   };
   back.addEventListener('click', () => setTab(last));

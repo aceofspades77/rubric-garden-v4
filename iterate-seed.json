@@ -1,0 +1,927 @@
+{
+"id": "t-lala-p2",
+"title": "[Project Phase Wai] P2 - Hurricane Lala",
+"round": 2,
+"roundLabel": "Revision 2, graded 11/23/2026",
+"score": 0.58,
+"target": 0.2,
+"prompt": "This is a multi-campaign project broken down into phases. The overall goal of this project is to establish a mesh network for islands in the Pacific. These Pacific Islands are broken down into three major categories within the larger Oceana. Micronesia, Melanesia, and Polynesia will thus be the global scope of the project and will scale from a pilot project in Lahaina to establishing an ocean-wide network of devices that can be used for disaster planning, monitoring, and communication.\n\nWai will establish and encompass the core and heart of this global project to mitigate, manage, and execute short-term and long-term sustainability goals for these islands who face constant threat from global climate change, sea-level rise, and anthropogenic stressors.\n\nThe specific scope of this task is to create a website and a report, both having two different audiences. The webpage will have a landing page showing Maui from four different perspective. Using the scrolling function to deliver a smooth transition between each of the perspectives. Choose the best angles and 3D positions to fit the desired perspective in order to show and narrate environmental impacts of big storm events.\n\nThe first perspective shows the mechanisms behind the formation of hurricanes and how climate change impacts the severity of the storm.\n\nThe second perspective shows surface runoff and potential flooding hazard.\n\nThe third perspective models coastal impacts.\n\nThe fourth model displays impacts on public health through potential wastewater overflow.\n\nHurricane Lala\n\nFor the first assignment the team wants to recreate, visualize, and predict outcomes of storm events to help create island-wide resiliency towards environmental hazards exacerbated by rising global temperatures. This will show the impacts of big storm events like Hurricane Lala, which later will specifically be shown through flood modeling. Use QGIS for and ParaView for modeling, Three.js for integrating 3D outputs in order to create a React package using SQLite as the database. This will produce an interactive webpage for widespread educational outreach informing the community about storm safety.\n\nCreate a package native to each software for each of the subsequent steps.\n\nFor the first perspective showcase Hurricane Lala and its severity by showing 2D storm visualization as passed over the central Pacific and collided with the Hawaiian Islands. El Nino's seasonal warm sea surface temperatures (SSTs) along its path Lala strengthen quickly; the package should show the hurricanes path as well as how warm and where it reached hurricane strength as it passed south of the Big Island, then weakened as it moved westward of the islands archipelago.\n\nThe team has three NetCDF files from reanalysis and model output gathered from NASA's Global Earth Data. Create a ParaView package that is self-contained in one folder that opens on another computer without having to change any editing paths.\n\nThree (1 Panel) view that shows a 2D map of each .nc dataset showing 3 maps for different that are most relevant for the needs of the scientist. The region of concern is around the equator; the central and eastern Pacific is where warmer waters reside, where hurricanes tend to increase in magnitude.\n\nAdditionally, Create a spherical representation is needed to be used on the website for educational and community outreach. Output a time-series video as well to later be used as a post production documentary. Since this the purpose of the website is to educate on how the hurricane forms show wind direction and close look into how the winds path is on a 3D scale.\n\nWith the spherical Earth model, show a new panel view showing the rotation of the Earth with the full hurricane simulation from start to finish\n\nProvide a summary of findings with math clearly laid out step by step, and full scientific report for the researchers and any other relevant analysis that would be helpful for them. Separately, a different set of deliverables must be given to be published on the website, catered to its intended audience.\n\nCreate a markdown file for the final report.\n\nSpecifics about the website layout can be found in the files. Make the site easy to navigate and accessible.",
+"promptFrom": "screenshot",
+"rubricFrom": "rubric-items-4.csv",
+"rows": [
+{
+"text": "The delivered package includes a QGIS project file (.qgz or .qgs).",
+"pts": 2,
+"type": "Implicit",
+"tags": "QGIS",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "A ParaView state file (.pvsm) is an output. Opens without errors.",
+"pts": 2,
+"type": "Implicit",
+"tags": "ParaView",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The web code loads at least 1 3D output from the modeling step through Three.js.",
+"pts": 3,
+"type": "Explicit",
+"tags": "Three.js; Website",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "yes",
+"got": 3
+},
+{
+"text": "The website is built as a React package with a package.json that lists react as a dependency.",
+"pts": 2,
+"type": "Implicit",
+"tags": "React; Website",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "A SQLite database file (.db, .sqlite or .sqlite3) ships with the React package.",
+"pts": 2,
+"type": "Explicit",
+"tags": "SQLite",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The React app reads storm or perspective content from the SQLite database at runtime instead of hard-coding it in components.",
+"pts": 3,
+"type": "Implicit",
+"tags": "SQLite; React",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 3
+},
+{
+"text": "The 3D files that Three.js loads are in a web format such as glTF/GLB, OBJ or PLY, not raw .nc or .pvsm files.",
+"pts": 3,
+"type": "Implicit",
+"tags": "Three.js",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 3
+},
+{
+"text": "QGIS layers exported for the web use EPSG:4326 or EPSG:3857, so the Maui data lines up with the ParaView globe.",
+"pts": 3,
+"type": "Taste",
+"tags": "QGIS; Projection",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Taste\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "All asset and database paths in the React package are relative, so it runs after being copied to another machine.",
+"pts": 2,
+"type": "Implicit",
+"tags": "React; Portability",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The README gives install & start commands (for example npm install, then npm run dev) that launch the site.",
+"pts": 4,
+"type": "Implicit",
+"tags": "Document; React",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "partial",
+"got": 3
+},
+{
+"text": "The SQLite database file is missing from the React package, or it is empty with 0 tables.",
+"pts": -3,
+"type": "Implicit",
+"tags": "SQLite",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The SQLite schema has a table keyed by perspective with 4 rows, 1 for each of the 4 Maui perspectives.",
+"pts": 3,
+"type": "Taste",
+"tags": "SQLite",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Taste\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The report includes a pipeline diagram showing data flowing from QGIS & ParaView to exported files, SQLite, Three.js and React.",
+"pts": 4,
+"type": "Taste",
+"tags": "Report",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Taste\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "3D web assets are kept under 20 MB each, so the scroll transitions stay smooth on a phone.",
+"pts": 1,
+"type": "Taste",
+"tags": "Three.js; Website",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Taste\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "The Three.js scene shows only placeholder geometry such as a default cube or a plain sphere with no data texture.",
+"pts": -2,
+"type": "Implicit",
+"tags": "Three.js; Visualization",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "A short glossary in the website deliverables defines storm terms such as sea surface temperature & storm surge in plain words.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Website; Audience",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Web-facing copy repeats whole paragraphs word for word from the scientific report.",
+"pts": -2,
+"type": "Implicit",
+"tags": "Website; Audience",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Each perspective's web copy ends with at least 1 storm safety action residents can take.",
+"pts": 2,
+"type": "Taste",
+"tags": "Website; Audience",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Taste\"}",
+"hit": "partial",
+"got": 1
+},
+{
+"text": "Public-facing web text contains no equations or raw variable names from the NetCDF files.",
+"pts": 2,
+"type": "Explicit",
+"tags": "Website; Audience",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The summary of findings comes before the methods section in the report.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Report",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The final report is delivered as a markdown file with a .md extension.",
+"pts": 1,
+"type": "Explicit",
+"tags": "Report",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "A section titled Summary of Findings appears in the markdown report and lists the main Hurricane Lala results.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Report",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "At least 1 calculation in the summary of findings shows the formula, the numbers put into it.",
+"pts": 3,
+"type": "Implicit",
+"tags": "Report; Math",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The scientific report has a methods section that names each of the 3 NetCDF files used in the analysis.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Report",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "Website content is delivered as its own set of files, separate from the researcher report.",
+"pts": 2,
+"type": "Explicit",
+"tags": "Website",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "Every temperature & wind speed value in the summary of findings carries a unit label, such as K, C or m/s.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Report; Math",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "Equations in the .md report display as formatted math or in code blocks when opened in a markdown previewer.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Report; Math",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "Each finding in the summary names the NetCDF variable it was computed from, such as the SST or water vapor field.",
+"pts": 3,
+"type": "Implicit",
+"tags": "Report",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "partial",
+"got": 1
+},
+{
+"text": "Temperature, pressure, and relative humidity have distinguishable color scales.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Color Scale",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Each variable uses the same color scale wherever it appears.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Color Scale",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The global view depicts Earth as a sphere.",
+"pts": 2,
+"type": "Explicit",
+"tags": "Globe",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The globe’s angular displacement follows Earth’s rotation rate in simulated time.",
+"pts": 3,
+"type": "Explicit",
+"tags": "Globe; Video",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Wind flow animates while the globe rotates.",
+"pts": 3,
+"type": "Implicit",
+"tags": "Globe; Wind; Video",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 3
+},
+{
+"text": "The animated flow follows the direction of the source wind vectors.",
+"pts": 4,
+"type": "Explicit",
+"tags": "Wind; Visualization",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "yes",
+"got": 4
+},
+{
+"text": "Each atmospheric layer on the globe has a documented pressure threshold or range.",
+"pts": 2,
+"type": "Taste",
+"tags": "Globe; Pressure; Document",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Taste\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The documentation explains how the pressure-based tropopause definition was translated into height above the surface.",
+"pts": 2,
+"type": "Taste",
+"tags": "Document; Elevation",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Taste\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The regional contour map is centered on the middle portion of the storm track.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Projection; Storm Track",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "The regional map uses an equidistant cylindrical projection.",
+"pts": 1,
+"type": "Explicit",
+"tags": "Projection",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "A transparent rectangular 3D shell encloses the regional contour map.",
+"pts": 1,
+"type": "Explicit",
+"tags": "Projection; Elevation",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The documentation states the displayed height of the rectangular shell in physical units.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Document; Elevation",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The contour-only view leaves the rectangular shell free of volume rendering.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Projection; Visualization",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The separate wind-volume view shows wind flow throughout the displayed volume.",
+"pts": 3,
+"type": "Explicit",
+"tags": "Wind; Visualization",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The deliverables include a PNG of the regional projection.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Projection",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The deliverables include a PNG of the sea-temperature view with its z-axis visible.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Temperature; Elevation",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The deliverables include a video of a vertical slice running from bottom left to top right in the regional projection.",
+"pts": 2,
+"type": "Explicit",
+"tags": "Slice; Video",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Temperature contours appear at every time step.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Temperature; Time",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "At each time step, the hottest contour region on the regional map is identified.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Temperature; Projection",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "At each time step, the coldest contour region on the regional map is identified.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Temperature; Projection",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The track contains one storm-center position for each of the 72 hourly timestamps.",
+"pts": 3,
+"type": "Implicit",
+"tags": "Storm Track; Time",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 3
+},
+{
+"text": "A 3D ribbon connects the storm-center positions in chronological order.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Storm Track; Visualization",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "partial",
+"got": 1
+},
+{
+"text": "The ribbon’s height encodes storm intensity.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Storm Track; Elevation",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The documentation describes the method used to locate the storm center each hour.",
+"pts": 2,
+"type": "Explicit",
+"tags": "Storm Track; Document",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The documentation names the intensity measure encoded by ribbon height.",
+"pts": 1,
+"type": "Explicit",
+"tags": "Storm Track; Document",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Explicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The regression plot represents time explicitly.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Plot; Time",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The peak-centered sampling window includes timestamps on both August 15 and August 16.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Time; CSV",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "The temperature grid covers the study area.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Temperature; CSV",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "Relative humidity uses the same grid as temperature.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Humidity; CSV",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "The combined CSV has one row per study-area grid cell per sampled timestamp.",
+"pts": 2,
+"type": "Implicit",
+"tags": "CSV",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Each CSV row gives the grid cell’s longitude.",
+"pts": 1,
+"type": "Implicit",
+"tags": "CSV",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Each CSV row gives the grid cell’s latitude.",
+"pts": 1,
+"type": "Implicit",
+"tags": "CSV",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Each CSV row gives the sampled timestamp.",
+"pts": 1,
+"type": "Implicit",
+"tags": "CSV; Time",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "The storm-track map displays sea surface temperature along the track.",
+"pts": 3,
+"type": "Implicit",
+"tags": "Storm Track; Temperature",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 3
+},
+{
+"text": "The findings state the sea surface temperature value or range along the track.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Temperature; Report",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The findings state the units of the quantities used in each calculation.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Math; Report",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "The delivered .pvsm opens from the delivered folder on a second computer without path edits.",
+"pts": 4,
+"type": "Implicit",
+"tags": "ParaView; Portability",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 4
+},
+{
+"text": "Opening the delivered .pvsm on the second computer produces no error dialogs.",
+"pts": 2,
+"type": "Implicit",
+"tags": "ParaView; Portability",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "Each plot has a title.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Plot",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "Each plot axis identifies the quantity displayed.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Plot",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Each plot axis gives the applicable units.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Plot",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "no",
+"got": 0
+},
+{
+"text": "Each plot includes a legend identifying its data series or color encoding.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Plot",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "Tick labels remain legible at the delivered plot size.",
+"pts": 1,
+"type": "Implicit",
+"tags": "Plot",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 1
+},
+{
+"text": "Panels in a multi-graph figure are ordered or grouped by the variables or time periods being compared.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Plot",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+},
+{
+"text": "Each animation includes every hourly timestamp from the first hour of August 14 through the last hour of August 16 in chronological order.",
+"pts": 3,
+"type": "Implicit",
+"tags": "Video; Time",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 3
+},
+{
+"text": "Each hourly timestamp occurs only once in each animation’s data sequence.",
+"pts": 2,
+"type": "Implicit",
+"tags": "Video; Time",
+"forms": "{\"attachments\":[],\"rubric_type\":\"Implicit\"}",
+"hit": "yes",
+"got": 2
+}
+],
+"quality": [
+{
+"target": "Task",
+"sev": "Minor",
+"issue": "The brief calls perspective 2 runoff and perspective 3 coastal impacts. The layout files labeled #2 and #3 instead show a wind layer and a cut through the atmosphere. The submission sensibly treated all three mockups as subviews of the first perspective, but the brief leaves that consequential navigation decision implicit.",
+"edit": "Label the mockups 1A-1C if they are storm subviews, and distinguish the three subsequent island perspectives from any detailed flood modeling deferred to a later phase.",
+"rows": []
+},
+{
+"target": "Task",
+"sev": "Minor",
+"issue": "\"Three (1 Panel) view\" asks both for a map of each dataset and for three maps of unspecified different things. The files are consecutive days of the same product. Comparing three dates side by side is a different research tool from the submitted dashboard, which compares three variables while advancing through the days.",
+"edit": "Specify what varies across panes and what varies with playback, for example: \"Use one dashboard with three synchronized field maps; animate each map through all three daily files.\"",
+"rows": []
+},
+{
+"target": "Task",
+"sev": "Minor",
+"issue": "\"The full hurricane simulation from start to finish\" does not distinguish the full data window from the full event. The grids stop on August 16, but the advisory archive found during the run includes hurricane bulletins well after that date. The submission had to define \"full\" as the 72-hour Hawaiian passage, which the grader accepted.",
+"edit": "Give the start and end times of the requested replay. Supply a longer series if the intended product is a birth-to-dissipation reconstruction.",
+"rows": []
+},
+{
+"target": "Task",
+"sev": "Minor",
+"issue": "All three source files describe themselves as \"3-Hourly\" and list a temporal range ending in 2016. Their actual time coordinates advance by 60 minutes on August 14-16, 2026. Reading the description rather than the coordinates would mis-time the storm; the solver caught the conflict and used the hourly samples.",
+"edit": "Preserve the source data but include a data note identifying the stale header fields and the authoritative time coordinates.",
+"rows": []
+},
+{
+"target": "Task",
+"sev": "Minor",
+"issue": "The brief says Lala \"collided with the Hawaiian Islands\" but also asks for its passage south of the Big Island. The upgrade bulletin places the center 135 km south-southeast of South Point, and the subsequent advisory evidence describes a pass to the south. Island exposure is supported; drawing a center landfall from the word \"collided\" is not.",
+"edit": "Ask for the close pass and its potential on-island effects. Identify the advisory archive as a source for center positions and hurricane status.",
+"rows": []
+},
+{
+"target": "Task",
+"sev": "Major",
+"issue": "The storm description links Lala's quick strengthening to El Nino's seasonal warmth as though that were a finding to reproduce. The supplied fields can show surface skin temperature near the track and changing winds, but they contain neither a seasonal comparison nor a test isolating El Nino's effect on this event. The report appropriately distinguishes warm-water context from attribution.",
+"edit": "Ask solvers to compare temperature with advisory intensity and explain the general mechanism. Treat event-specific causation as a question, not a required result.",
+"rows": []
+},
+{
+"target": "Grader",
+"sev": "Major",
+"issue": "The task centers on a navigable, accessible scrolling story that explains storm formation, runoff, coastal impacts and wastewater risk. The grader inspected the running exhibits, but the scored web checks largely concern software, storage and copy conventions. There is no direct scored test that the scroll transitions work, that the story is accessible, or that the three island-impact models convey their respective hazards.",
+"edit": "Assign outcome checks to the four public perspectives. Navigate the site, exercise its controls and assess the camera transitions, accessible alternatives and scientific meaning of each exhibit.",
+"rows": []
+},
+{
+"target": "Grader",
+"sev": "Major",
+"issue": "The mockup asks for wind in one layer. The files have horizontal winds at 2, 10 and 50 metres and separate estimates of pressure at the top of the lower atmosphere, not a wind profile up to that boundary. The grader verified the submitted 10-metre arrows against the source vectors, yet awarded zero on seven additional points for pressure ranges, converting boundary pressure to height, and showing wind throughout a volume.",
+"edit": "Drop those three tests and retain the source-fidelity and animation tests. If a deep wind volume is essential, specify the vertical model and supply the needed profiles.",
+"rows": [
+35,
+36,
+42
+]
+},
+{
+"target": "Grader",
+"sev": "Major",
+"issue": "The brief delegates selection of the most relevant maps and expressly asks to see wind. The submission chose temperature, pressure and wind speed; it lost two checks because it did not also display relative humidity on a matched grid. Moisture is relevant, but the files supply specific humidity and column water vapor, not a requirement to derive this particular additional field.",
+"edit": "Remove the humidity-specific tests. Evaluate grid compatibility, scale legibility and scientific rationale for the fields actually chosen.",
+"rows": [
+29,
+57
+]
+},
+{
+"target": "Grader",
+"sev": "Minor",
+"issue": "The sketch shows a diagonal atmospheric cut over topography. It does not prescribe a transparent rectangular enclosure around a regional contour map in ParaView, a physical height for that enclosure, or a separate contour-only version of it. The grader withheld all three box-related points even though the research map displayed pressure contours and the site implemented an atmospheric cut.",
+"edit": "Remove the enclosure tests. Evaluate the sliced view where the mockup requests it, on the website.",
+"rows": [
+39,
+40,
+41
+]
+},
+{
+"target": "Grader",
+"sev": "Major",
+"issue": "The brief requests a time-series film and says to include supplemental files only when requested. The rubric additionally demands two PNGs, one with a visible vertical axis, and a video of a specifically oriented regional slice. A sketch of a website view is not an instruction to export that view as another film; the submitted native maps and globe-and-wind film received no credit on these export checks.",
+"edit": "Remove the extra export checks or explicitly commission those stills and the second film in the deliverables list.",
+"rows": [
+43,
+44,
+45
+]
+},
+{
+"target": "Grader",
+"sev": "Major",
+"issue": "The scientific question is how warm the water was along Lala's path, particularly near the upgrade. The grader confirmed the track overlay and sampled temperatures but withheld six other points for not drawing temperature contours and locating the hottest and coldest contour regions every hour. Extremes elsewhere on a map that includes land answer a different question.",
+"edit": "Drop the hourly contour-extrema tests. Retain checks on the thermal overlay, track sampling, units and limitations of skin temperature as an ocean-temperature proxy.",
+"rows": [
+46,
+47,
+48
+]
+},
+{
+"target": "Grader",
+"sev": "Major",
+"issue": "The request is to show where the storm went and how its severity changed. The submission uses a chronological route, moving center, upgrade marker and timed intensity values. The globe sketch supports a path, but neither it nor the brief selects a raised ribbon over other readable encodings; the grader awarded only one of five ribbon-related points.",
+"edit": "Remove the ribbon-specific tests and assess whether position, time, intensity and the source of the intensity estimate can be read together.",
+"rows": [
+50,
+51,
+53
+]
+},
+{
+"target": "Grader",
+"sev": "Major",
+"issue": "The grader expects a combined CSV with coordinates for every study-area cell at every sampled time. The research package already provides time-indexed grids and a separate table of hourly storm-center and neighborhood results. For a track analysis, the latter is a useful sampling unit; nothing in the brief or package guide makes repeating the gridded data as spreadsheet rows a necessary handoff.",
+"edit": "Remove the prescribed CSV schema and assess whether researchers can recover locations, times and measurements from the delivered analysis products.",
+"rows": [
+58,
+59,
+60
+]
+},
+{
+"target": "Grader",
+"sev": "Minor",
+"issue": "\"Other relevant analysis\" leaves the method to the researcher. The report compares timed checkpoints and explains the limitations of fitting a relationship to closely spaced samples from one event. The rubric nonetheless presupposes a regression plot and scores its absence as a failure, without specifying what relationship should be fitted.",
+"edit": "Remove the plot requirement or define a research question for which regression is an appropriate method.",
+"rows": [
+54
+]
+},
+{
+"target": "Grader",
+"sev": "Minor",
+"issue": "The Maui source package deliberately uses a local metric coordinate system, and the website draws its island relief in a separate local scene. The grader confirmed that the web elevations matched the GIS terrain but gave zero on the export test solely because it allowed only two other coordinate systems. Neither a tiled web basemap nor an overlay of the local relief on the globe was required.",
+"edit": "Drop the two-code restriction. Check placement, scale and alignment of the layers that are actually displayed together.",
+"rows": [
+8
+]
+},
+{
+"target": "Grader",
+"sev": "Minor",
+"issue": "The requested SQLite database serves storm and island data that the React site uses across multiple perspectives. The grader verified that runtime connection but withheld three points because the database was not keyed by perspective with exactly four rows. Four user-facing views do not imply four stored records, especially when views share terrain and storm fields.",
+"edit": "Remove the row-count test. Keep the runtime database test and check the four perspectives in the rendered interface.",
+"rows": [
+12
+]
+},
+{
+"target": "Grader",
+"sev": "Minor",
+"issue": "The visible requirements ask for an easy-to-follow guide, integration methods and a reusable ParaView package. The report describes the source grids, modeling steps, browser reconstruction and database interface. The grader acknowledged this explanation but awarded zero out of four because there was no diagram; the required outcome was a usable explanation, not a particular illustration.",
+"edit": "Remove the diagram-only test. Assess whether a researcher can trace the data flow using prose, a table or a diagram.",
+"rows": [
+13
+]
+},
+{
+"target": "Grader",
+"sev": "Minor",
+"issue": "The site explains processes inline, links directly to a dedicated safety section and lets readers try a simple bucket balance to understand overflow. It lost credit for lacking a glossary, not ending each perspective with an action, and showing the numerical balance. Understandable terms and actionable safety advice are warranted, but the brief gives no reason they must occupy those locations or that elementary arithmetic is unsuitable for residents.",
+"edit": "Drop the template checks. Assess plain-language explanations, whether residents can find practical advice, and whether the exercise makes the hazard easier to understand.",
+"rows": [
+16,
+18
+]
+},
+{
+"target": "Grader",
+"sev": "Minor",
+"issue": "The report distinguishes advisory intensity from model-grid wind and derives an island runoff example from terrain. The rubric calls for a NetCDF variable for each summary finding, although those other results are not computed from NetCDF variables. The grader gave only partial credit for the summary's source distinctions because it lacked field identifiers there, even though the methods identify the fields used.",
+"edit": "Check provenance against the appropriate source for each result, allowing a clear link from the summary to the detailed calculation in the report.",
+"rows": [
+28
+]
+},
+{
+"target": "Environment",
+"sev": "Minor",
+"issue": "The first attempt to build the ParaView state stopped while importing ParaView itself. Its bundled Python 3.12 interpreter was searching a Python 3.11 package directory inherited from the environment. Clearing the inherited search path let the solver use the scripting interface and complete the state; the modeling application and data were not missing.",
+"edit": "Provide a clean launcher for ParaView's bundled interpreter and smoke-test an import with the actual seeded environment variables.",
+"rows": []
+},
+{
+"target": "Style",
+"sev": "Minor",
+"issue": "\"Establish and encompass the core and heart\" and \"mitigate, manage, and execute short-term and long-term sustainability goals\" repeat broad aspirations without telling the reader what to make. The Lahaina pilot, Pacific network and disaster-planning purpose provide the useful context.",
+"edit": "Condense the opening to one sentence about Wai's planned network from Lahaina across Micronesia, Melanesia and Polynesia, then introduce the website and research report.",
+"rows": []
+},
+{
+"target": "Style",
+"sev": "Minor",
+"issue": "\"Use QGIS for and ParaView for modeling, Three.js for integrating 3D outputs in order to create a React package\" leaves a dangling \"for\" and makes it hard to see which tools produce the models and which present them.",
+"edit": "Use two direct sentences: \"Build the models in QGIS and ParaView. Present their 3D outputs with Three.js in a React site backed by SQLite.\"",
+"rows": []
+}
+],
+"tri": {
+"contested": [
+8,
+12,
+13,
+16,
+18,
+28,
+29,
+35,
+36,
+39,
+40,
+41,
+42,
+43,
+44,
+45,
+46,
+47,
+48,
+50,
+51,
+53,
+54,
+57,
+58,
+59,
+60
+],
+"weak": [
+10,
+23,
+32,
+68,
+69
+]
+},
+"triWhy": {
+"10": "Lost with no quality note against it, so it reads as a fair miss.",
+"23": "Lost with no quality note against it, so it reads as a fair miss.",
+"32": "Lost with no quality note against it, so it reads as a fair miss.",
+"68": "Lost with no quality note against it, so it reads as a fair miss.",
+"69": "Lost with no quality note against it, so it reads as a fair miss."
+}
+}

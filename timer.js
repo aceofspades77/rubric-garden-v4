@@ -39,8 +39,9 @@ function paint() {
   go.textContent = st.running ? 'Pause' : t ? 'Resume' : 'Start'; go.className = st.running ? '' : 'go';
   if (hrs !== shown) {
     const fresh = shown >= 0 && hrs > shown; const from = Math.max(0, hrs - 10); let html = ''; for (let i = from; i < hrs; i++) html += flower(i, fresh && i === hrs - 1);
-    fl.innerHTML = html; if (hrs > 10) fl.append(el('small', '', hrs + ' in all')); if (!hrs) fl.append(el('small', '', 'A glass flower blooms each hour'));
-    fl.setAttribute('aria-label', hrs + ' glass flower' + (hrs === 1 ? '' : 's') + ' earned, one per hour');
+    fl.innerHTML = html; if (hrs > 10) fl.append(el('small', '', hrs + ' in all'));
+    /* nothing is said before the first hour, so the first flower is a surprise: the flower area stays hidden and unnamed until one has bloomed */
+    fl.hidden = !hrs; if (hrs) fl.setAttribute('aria-label', hrs + ' glass flower' + (hrs === 1 ? '' : 's') + ' earned, one per hour'); else fl.removeAttribute('aria-label');
     if (fresh && typeof toast === 'function') toast('Hour ' + hrs + ' done. A new glass flower bloomed.');
     shown = hrs;
   }

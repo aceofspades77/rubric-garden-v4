@@ -31,6 +31,18 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .ibar{display:grid;grid-template-columns:5.5rem minmax(0,1fr) 2.6rem;gap:.5rem;align-items:center;font-size:.88rem;margin:.2rem 0} .ibar span:nth-child(2){background:rgba(170,100,110,.14);border-radius:99px;overflow:hidden} .ibar i{display:block;height:.6rem;border-radius:99px} .ibar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 pre.ifb{white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--body);font-size:.92rem;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);border-radius:14px;padding:.7rem .9rem;max-height:22rem;overflow:auto;margin:.5rem 0 0}
 #tab-intake>.card,#tab-intake>.ipipe{margin-bottom:1rem}
+/* your marks on an expert's sentences. They sit on top of the text and never change it */
+.msent{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.15rem .5rem;align-items:start;padding:.4rem .2rem;border-bottom:1px solid rgba(170,100,110,.14)} .msent .num{color:var(--ink2);font-size:.8rem;font-variant-numeric:tabular-nums;padding-top:.2rem}
+.msent .mt{overflow-wrap:anywhere} .msent .mt.hl span.tx{background:#ffe98a;border-radius:4px;padding:.05em .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone} .msent .mt.st span.tx{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#9b1c1c;color:var(--ink2)}
+.msent.qr{background:repeating-linear-gradient(135deg,rgba(255,233,216,.75) 0 10px,rgba(255,243,232,.75) 10px 20px);border-left:5px dashed var(--ng);border-radius:8px;padding-left:.5rem} .msent.qr .mt span.tx{color:#7a5a45}
+.mtools{grid-column:2;display:flex;gap:.2rem;flex-wrap:wrap} .mtools button{border:1px solid rgba(170,100,110,.3);background:rgba(255,255,255,.7);border-radius:99px;padding:.02rem .55rem;font-size:.76rem;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap} .mtools button:hover{background:#fff}
+.mtools button[aria-pressed=true]{color:#fff;border-color:transparent} .mtools .b-hl[aria-pressed=true]{background:#b8860b} .mtools .b-st[aria-pressed=true]{background:#9b1c1c} .mtools .b-cm[aria-pressed=true]{background:var(--im)} .mtools .b-qr[aria-pressed=true]{background:#c9641c}
+.mnote{grid-column:2;display:flex;gap:.4rem;align-items:center} .mnote .inp{flex:1 1 auto;font-size:.9rem;padding:.2rem .6rem}
+.itw td .inp.tby{border:1px dashed var(--im);background:var(--im-bg);color:var(--im-ink)} .tbyn{font-size:.76rem;color:var(--im-ink);margin-top:.15rem;max-width:16rem;line-height:1.3}
+.msent.ct{outline:2px dashed var(--im);outline-offset:-2px;border-radius:8px;background:var(--im-bg)} .iflag.cl{background:var(--im-bg);color:var(--im-ink);border:1px dashed var(--im);cursor:pointer}
+.ctr{background:var(--im-bg);border:1.5px dashed var(--im);border-radius:14px;padding:.55rem .75rem;margin-top:.5rem;color:var(--im-ink)} .ctr .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.35rem 0} .ctr .pair div{background:rgba(255,255,255,.85);border-radius:10px;padding:.35rem .55rem;color:var(--ink);overflow-wrap:anywhere} .ctr .pair b{display:block;font-size:.78rem;color:var(--im-ink)} @media (max-width:700px){.ctr .pair{grid-template-columns:minmax(0,1fr)}}
+.mleg{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.84rem;color:var(--ink2);margin:.3rem 0}
+@media (max-width:700px){.msent{grid-template-columns:1.8rem minmax(0,1fr)} .mtools{grid-column:2;justify-content:flex-start}}
 .wfband{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .9rem;margin-bottom:1rem;padding:.7rem 1.1rem;border-radius:20px;color:#fff;background:linear-gradient(120deg,#6f63d2,#8f83e0 55%,#b76e9a);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 30px -16px rgba(63,51,150,.75)} .wfband b{font-family:var(--display);font-size:1.2rem;letter-spacing:-.01em} .wfband span{font-size:.9rem;opacity:.95}
 #tab-intake .card{border-color:rgba(214,206,250,.95)} #tab-intake .inum{background:rgba(111,99,210,.18)} #tab-intake .on .inum{background:linear-gradient(135deg,#8f83e0,#6f63d2);color:#fff} #tab-intake .isteps button.on{color:var(--im-ink)}
 @media (max-width:900px){.ipipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -88,9 +100,18 @@ async function sync() {
       else if ((L.updated || 0) > (m.updated || 0)) IN.dirty.add(id);
     }
     for (const id of Object.keys(IN.subs)) if (!(ix.items || {})[id]) IN.dirty.add(id);
-    IN.order = IN.order.filter(id => IN.subs[id]); IN.ready = true; if (changed) save(); if (IN.dirty.size) flush();
+    IN.order = IN.order.filter(id => IN.subs[id]); IN.ready = true; if (changed) save(); if (await applyFills()) changed = true; if (IN.dirty.size) flush();
   } catch (e) { }
   IN.syncing = false; if (changed) render(); else note();
+}
+/* types that Claude filled in from a chat session wait in one small document. They are applied here, only to rows that still have no type, and stay marked as Claude's until you change them */
+const FILL_T = { E: 'Explicit', I: 'Implicit', T: 'Taste' }, FILL_W = { E: 'The prompt asks for this outright.', I: 'Not stated in the prompt. A capable specialist would do it.', T: 'Expert judgement beyond what the prompt and inputs call for.' };
+async function applyFills() {
+  try {
+    const d = await withTimeout(col().doc('claudefill').get(), 8000); if (!d.exists) return false; const f = d.data() || {}; let n = 0;
+    for (const [sid, rows] of Object.entries(f.fills || {})) { const s = IN.subs[sid]; if (!s || (s.fillAt || 0) >= (f.at || 0)) continue; let k = 0; if (typeof rows.types === 'string') { if (rows.n !== s.rows.length) { toast('Claude\u2019s types for "' + (s.title || 'a submission') + '" were not applied, because its rows changed since they were prepared.'); continue; } s.rows.forEach((r, i) => { const y = FILL_T[rows.types[i]]; if (y && !r.type) { r.type = y; r.typeBy = 'claude'; r.typeWhy = String((rows.why && rows.why[i]) || FILL_W[rows.types[i]]); k++; } }); } else for (const r of s.rows) { const x = rows[r.id]; if (x && !r.type && TYPES.includes(x.type)) { r.type = x.type; r.typeBy = 'claude'; r.typeWhy = String(x.why || ''); k++; } } s.fillAt = f.at || Date.now(); s.updated = Date.now(); IN.dirty.add(sid); n += k; }
+    if (n) { save(); toast(n + ' row type' + (n === 1 ? '' : 's') + ' filled in by Claude. They are marked, and you can change any of them.'); } return n > 0;
+  } catch (e) { return false; }
 }
 function note() { const el = $('#inSave'); if (el) el.textContent = !col() ? 'Submissions are saved in this browser.' : !IN.ready ? 'Saved in this browser. Connecting to your account\u2026' : IN.dirty.size || IN.busy ? 'Saving to your account\u2026' : 'Submissions are saved to your account.'; }
 const cur = () => IN.subs[IN.cur];
@@ -180,7 +201,7 @@ function rubricFacts(rows) {
   rows.forEach((r, i) => {
     flags[i].push(...lintRow(r.text)); if (!r.type) flags[i].push('no type'); else if (!TYPES.includes(r.type)) flags[i].push('type "' + r.type + '" is not Explicit, Implicit or Taste');
     if (r.pts === '' || r.pts == null) flags[i].push('no points'); else if (+r.pts === 0 || +r.pts > 4 || +r.pts < -3) flags[i].push('points outside 1 to 4 (or -1 to -3)');
-    for (let j = 0; j < i; j++) if (toks[i].size > 2 && jaccard(toks[i], toks[j]) >= 0.72) { flags[i].push('reads like row ' + (j + 1)); break; }
+    for (let j = 0; j < i; j++) if (toks[i].size > 2 && jaccard(toks[i], toks[j]) >= 0.72) { const q = rows[j], dt = r.type && q.type && r.type !== q.type, dp = r.pts !== '' && q.pts !== '' && +r.pts !== +q.pts; flags[i].push('reads like row ' + (j + 1) + (dt || dp ? ', yet they disagree on ' + [dt ? 'type (' + q.type + ' and ' + r.type + ')' : '', dp ? 'points (' + q.pts + ' and ' + r.pts + ')' : ''].filter(Boolean).join(' and ') : '')); break; }
     const o = r.text.toLowerCase().split(/\s+/).slice(0, 3).join(' '); if (open.has(o)) flags[i].push('opens with the same words as row ' + (open.get(o) + 1)); else open.set(o, i);
   });
   const tc = {}; rows.forEach(r => { const t = TYPES.includes(r.type) ? r.type : 'No type'; tc[t] = (tc[t] || 0) + 1; });
@@ -219,6 +240,36 @@ function aiBlock(kind, what) {
     h('div', { class: 'row' }, BUSY[kind] ? h('span', { class: 'working' }, h('span', { class: 'spin' }), 'Reading') : h('button', { class: 'btn sm', disabled: !CAP.sample, onclick: () => askClaude(kind) }, a ? 'Ask again' : 'Ask Claude')));
 }
 
+/* ---------- contradictions: Claude points at pairs that cannot both hold. Shown in lilac, apart from your own yellow highlight ---------- */
+async function askContra() {
+  const s = cur(); if (!CAP.sample || BUSY.contra) return; BUSY.contra = true; ERR.contra = ''; render(); const ss = splitSents(s.prompt), rows = s.rows.slice(0, 400);
+  const ask = ['You help a project manager find contradictions in a task prompt and the grading rubric written for it. A contradiction is a pair of statements that cannot both hold: two prompt sentences that ask for incompatible things; numbers, dates, counts, units, names or formats that disagree; a rubric row that checks the opposite of what the prompt asks, or something the prompt rules out; two rubric rows that cannot both be satisfied, or the same check with different points or type. Gaps, vague wording and style problems are not contradictions. Do not pad. If there are none, return an empty array.', '',
+    'PROMPT SENTENCES:', ...ss.map((x, i) => 'S' + (i + 1) + ': ' + x), '', 'RUBRIC ROWS:', ...(rows.length ? rows.map((r, i) => 'R' + (i + 1) + ' [' + (r.type || 'no type') + ', ' + (r.pts === '' ? 'no' : r.pts) + ' pts] ' + clip(r.text, 300)) : ['(none)']), '',
+    'List up to 15, most serious first. Reply with only a JSON array. Each item: {"a":"<S or R and its number, like S4>","b":"<the other one, like R12>","why":"<how they conflict, max 30 words>","severity":"high|medium|low","fix":"<what to ask the expert, max 20 words>"}. Plain ASCII.'];
+  try {
+    const ans = await CAP.sample.json(ask.join(NL), { cache: false }); const ref = v => { const m = String(v || '').match(/^\s*([SR])\s*(\d+)/i); if (!m) return null; const k = m[1].toUpperCase(), n = +m[2] - 1; return (k === 'S' ? ss[n] : rows[n]) ? { k, n, key: k === 'S' ? sentKeys(s.prompt)[n] : rows[n].id } : null; };
+    s.ai.contra = { at: Date.now(), list: (Array.isArray(ans) ? ans : []).map(x => ({ id: uid('c'), a: ref(x && x.a), b: ref(x && x.b), why: String((x && x.why) || ''), fix: String((x && x.fix) || ''), sev: /high/i.test(x && x.severity) ? 'high' : /low/i.test(x && x.severity) ? 'low' : 'medium' })).filter(x => x.a && x.b && x.why).slice(0, 15) }; touch(s);
+  } catch (e) { ERR.contra = AI_ERR[e && e.code] || 'Claude could not answer just now. Try again.'; }
+  BUSY.contra = false; render();
+}
+/* where each end of a contradiction sits now: a sentence is found again by its words, a row by its id, so edits elsewhere do not break the link */
+function contraNow(s) {
+  const ks = sentKeys(s.prompt), ss = splitSents(s.prompt); const at = e => { if (e.k === 'S') { const i = ks.indexOf(e.key); return i < 0 ? null : { k: 'S', i, lab: 'sentence ' + (i + 1), text: ss[i] }; } const i = s.rows.findIndex(r => r.id === e.key); return i < 0 ? null : { k: 'R', i, lab: 'row ' + (i + 1), text: s.rows[i].text }; };
+  return ((s.ai.contra && s.ai.contra.list) || []).map(x => ({ x, a: at(x.a), b: at(x.b) })).filter(c => c.a && c.b);
+}
+function contraChips(s, k, i) { return contraNow(s).flatMap(c => c.a.k === k && c.a.i === i ? [[c, c.b]] : c.b.k === k && c.b.i === i ? [[c, c.a]] : []).map(([c, o]) => h('button', { type: 'button', class: 'iflag cl', title: c.x.why + ' Click to see both.', onclick: () => go('fit') }, '✦ Claude: contradicts ' + o.lab)); }
+function contraCard(s) {
+  const L = contraNow(s), a = s.ai.contra, gone = a ? a.list.length - L.length : 0;
+  if (CAP.sampleKnown && !CAP.sample) return h('section', { class: 'card' }, h('h2', null, 'Contradictions'), h('p', { class: 'hint' }, 'Claude is not built into this copy, so contradictions cannot be searched for here. Rows that read alike but disagree on type or points are still flagged on the Rubric step.'));
+  return h('section', { class: 'card' }, h('h2', null, 'Contradictions', a ? h('span', { class: 'ichip', style: 'margin-left:.5rem' }, L.length) : null),
+    h('p', { class: 'hint' }, 'Claude looks for pairs that cannot both hold: inside the prompt, inside the rubric, and between the two. Each pair is then outlined in dashed lilac wherever those sentences and rows appear, apart from your own yellow highlight. Check each one. Dismiss the ones that are not real.'),
+    L.map(c => h('div', { class: 'ctr' }, h('div', { class: 'row', style: 'margin-top:0' }, h('b', null, '✦ Claude: ' + c.a.lab + ' and ' + c.b.lab + ' conflict'), h('span', { class: 'ichip' }, c.x.sev), h('span', { class: 'grow' }), h('button', { class: 'icon', 'aria-label': 'Dismiss this contradiction', title: 'Dismiss', onclick: () => { a.list = a.list.filter(y => y !== c.x); touch(s); render(); } }, '×')),
+      h('div', { class: 'pair' }, h('div', null, h('b', null, c.a.lab), c.a.text), h('div', null, h('b', null, c.b.lab), c.b.text)), h('div', null, c.x.why), c.x.fix ? h('div', { style: 'font-size:.88rem;font-weight:700' }, 'Ask the expert: ' + c.x.fix) : null)),
+    a && !L.length ? h('p', { class: 'empty' }, 'Claude found no contradictions.') : null, gone ? h('p', { class: 'hint' }, gone + ' earlier finding' + (gone > 1 ? 's point' : ' points') + ' at text that has since changed, so ' + (gone > 1 ? 'they are' : 'it is') + ' hidden.') : null,
+    ERR.contra ? h('div', { class: 'errbox' }, ERR.contra) : null,
+    h('div', { class: 'row' }, BUSY.contra ? h('span', { class: 'working' }, h('span', { class: 'spin' }), 'Looking for contradictions') : h('button', { class: 'btn sm', disabled: !CAP.sample || (!s.prompt.trim() && !s.rows.length), onclick: askContra }, a ? 'Look again' : 'Highlight contradictions with Claude')));
+}
+
 /* ---------- shared pieces ---------- */
 const P_CHECKS = [['asks', 'It says exactly what to hand back (each deliverable and its format).'], ['inputs', 'Every input it mentions is one the model will receive.'], ['alone', 'The task can be done from the prompt and inputs alone.'], ['nokey', 'It holds no answer key and no hints for the grader.'], ['voice', 'It reads like a real request from a real person.'], ['scope', 'The size of the task suits the project.']];
 const R_CHECKS = [['cover', 'Every deliverable in the prompt has at least 1 row.'], ['types', 'The mix of Explicit, Implicit and Taste suits the task.'], ['check', 'A grader with no background could check each row.'], ['keys', 'Answer keys in the rows come from the inputs and are right.'], ['weights', 'Points follow how much each check matters.'], ['neg', 'Negative rows name one specific failure each.']];
@@ -232,8 +283,78 @@ function verdictCard(s, key, notesKey, label) {
 const tile = (n, lab, warn) => h('div', { class: 'itile' + (warn ? ' warn' : '') }, h('b', null, n), h('span', null, lab));
 const pickFile = (accept, fn) => { const i = h('input', { type: 'file', accept, class: 'sr', onchange: async e => { const f = e.target.files[0]; e.target.value = ''; if (f) { try { await fn(f); } catch (x) { toast(f.name + ': ' + ((x && x.message) || x)); } } } }); return i; };
 
+/* ---------- marks on sentences: highlight, strike through, comment, quarantine. Kept beside the prompt, keyed by the sentence's own words ---------- */
+function sentKeys(text) { const seen = {}; return splitSents(text).map(x => { const n = seen[x] = (seen[x] || 0) + 1; return x + (n > 1 ? ' #' + n : ''); }); }
+const markOf = (s, k) => (s.marks && s.marks[k]) || null;
+function setMark(s, k, patch) { s.marks = s.marks || {}; const m = Object.assign({}, s.marks[k], patch); for (const f of Object.keys(m)) if (!m[f]) delete m[f]; if (Object.keys(m).length) s.marks[k] = m; else delete s.marks[k]; touch(s); }
+function markCounts(s) { const live = new Set(sentKeys(s.prompt)); const c = { hl: 0, st: 0, c: 0, q: 0, any: 0 }; for (const [k, m] of Object.entries(s.marks || {})) { if (!live.has(k)) continue; c.any++; if (m.hl) c.hl++; if (m.st) c.st++; if (m.c) c.c++; if (m.q) c.q++; } return c; }
+/* the prompt with quarantined sentences left out. Every other character stays as the expert wrote it */
+function promptWithout(s) {
+  if (!markCounts(s).q) return s.prompt; const seen = {}, out = [];
+  for (const line of String(s.prompt || '').replace(/\r\n?/g, '\n').split('\n')) {
+    if (!line.trim()) { out.push(line); continue; } const keep = [];
+    const bits = line.split(/((?<=[.!?]["')\]]?)\s+(?=[A-Z0-9"'(\[]))/);   // text, gap, text, gap ... so the expert's own spacing is kept
+    for (let k = 0; k < bits.length; k += 2) { const p = bits[k], gap = bits[k + 1] || ''; let drop = false; if (/[A-Za-z0-9]{2}/.test(p)) { const x = p.trim(), n = seen[x] = (seen[x] || 0) + 1; const m = markOf(s, x + (n > 1 ? ' #' + n : '')); drop = !!(m && m.q); } if (!drop) keep.push(p, gap); }
+    if (keep.length) { keep.pop(); out.push(keep.join('').replace(/\s+$/, '')); }
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+const OPEN_NOTE = new Set();
+function markRow(s, i, text, key, flags) {
+  const m = markOf(s, key) || {}; const tog = f => { setMark(s, key, { [f]: m[f] ? 0 : 1 }); render(); }; const showNote = !!m.c || OPEN_NOTE.has(s.id + key);
+  const btn = (cls, f, lab, tip, on, fn) => h('button', { type: 'button', class: cls, 'aria-pressed': String(!!on), title: tip, onclick: fn || (() => tog(f)) }, lab);
+  const cc = contraChips(s, 'S', i);
+  return h('div', { class: 'msent' + (m.q ? ' qr' : '') + (cc.length ? ' ct' : '') }, h('span', { class: 'num' }, i + 1),
+    h('div', { class: 'mt' + (m.hl ? ' hl' : '') + (m.st ? ' st' : '') }, h('span', { class: 'tx' }, text), ' ', m.q ? h('span', { class: 'iflag' }, 'quarantined') : null, (flags || []).map(y => h('span', { class: 'iflag' + (y[1] ? '' : ' info') }, y[0])), cc),
+    h('div', { class: 'mtools', role: 'group', 'aria-label': 'Marks for sentence ' + (i + 1) }, btn('b-hl', 'hl', 'Highlight', 'Highlight this sentence', m.hl), btn('b-st', 'st', 'Strike', 'Strike this sentence through: you think it should go', m.st), btn('b-cm', 'c', 'Comment', 'Write a comment on this sentence', showNote, () => { const id = s.id + key; if (showNote && !m.c) OPEN_NOTE.delete(id); else OPEN_NOTE.add(id); render(); requestAnimationFrame(() => { const el = document.querySelector('[data-note="' + CSS.escape(key) + '"]'); if (el) el.focus(); }); }), btn('b-qr', 'q', 'Quarantine', 'Set this sentence aside: it stays in the expert’s text but is held out of the project', m.q)),
+    showNote ? h('div', { class: 'mnote' }, h('input', { class: 'inp', type: 'text', value: m.c || '', 'data-note': key, placeholder: 'Your comment on this sentence', 'aria-label': 'Comment on sentence ' + (i + 1), oninput: e => { s.marks = s.marks || {}; const cur = Object.assign({}, s.marks[key]); if (e.target.value) cur.c = e.target.value; else delete cur.c; if (Object.keys(cur).length) s.marks[key] = cur; else delete s.marks[key]; touch(s); } }), h('button', { class: 'link', onclick: () => { OPEN_NOTE.delete(s.id + key); setMark(s, key, { c: '' }); render(); } }, 'Remove')) : null);
+}
+const markLegend = c => h('div', { class: 'mleg' }, h('span', null, c.hl + ' highlighted'), h('span', null, c.st + ' struck through'), h('span', null, c.c + ' with a comment'), h('span', null, c.q + ' quarantined'), h('span', null, 'Marks sit on top of the text. The expert’s wording is never changed.'));
+
+/* ---------- compare a prompt side by side, in the same two-column form as the Rubric library's compare view ---------- */
+function alignSents(A, B) {
+  const n = A.length, m = B.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0, da = [], db = [];
+  const flush = () => { const used = new Set(); for (const x of da) { let best = -1, bs = 0.34; const tx = tokset(A[x]); db.forEach((y, k) => { if (used.has(k)) return; const s = jaccard(tx, tokset(B[y])); if (s > bs) { bs = s; best = k; } }); if (best >= 0) { for (let k = 0; k < best; k++) if (!used.has(k)) { used.add(k); out.push(['ins', -1, db[k]]); } used.add(best); out.push(['chg', x, db[best]]); } else out.push(['del', x, -1]); } db.forEach((y, k) => { if (!used.has(k)) out.push(['ins', -1, y]); }); da = []; db = []; };
+  while (i < n && j < m) { if (A[i] === B[j]) { flush(); out.push(['eq', i++, j++]); } else if (L[i + 1][j] >= L[i][j + 1]) da.push(i++); else db.push(j++); }
+  while (i < n) da.push(i++); while (j < m) db.push(j++); flush(); return out;
+}
+function comparePrompt(s) {
+  const others = IN.order.map(id => IN.subs[id]).filter(x => x && x.id !== s.id && (x.prompt || '').trim());
+  const projs = (typeof S !== 'undefined' ? S.order : []).map(id => S.projects[id]).filter(p => p && p.id !== 'example' && (p.prompt || '').trim());
+  const opts = []; if (s.prompt0 && s.prompt0 !== s.prompt) opts.push(['first', 'This prompt as first saved here', s.prompt0]);
+  others.forEach(x => opts.push(['s:' + x.id, 'Expert prompt: ' + clip(x.expert || x.title || 'untitled', 46), x.prompt])); projs.forEach(p => opts.push(['p:' + p.id, 'Project prompt: ' + clip(p.name, 46), p.prompt])); opts.push(['paste', 'Text I paste in', '']);
+  let pick = opts[0][0], pasted = '', marks = true; const body = h('div'), paste = h('textarea', { class: 'short', placeholder: 'Paste the text to compare with, for example your integrated prompt', oninput: e => { pasted = e.target.value; draw(); } });
+  const name = () => subName(s);
+  const draw = () => {
+    const o = opts.find(x => x[0] === pick), right = pick === 'paste' ? pasted : o[2]; paste.hidden = pick !== 'paste';
+    if (!right.trim()) { body.replaceChildren(h('p', { class: 'empty' }, 'Paste some text above to compare.')); return; }
+    const A = splitSents(s.prompt), B = splitSents(right), ops = alignSents(A, B); const c = { eq: 0, chg: 0, del: 0, ins: 0 }; ops.forEach(x => c[x[0]]++);
+    const related = (c.eq + c.chg) >= 0.25 * Math.max(A.length, B.length, 1); const tb = h('tbody');
+    const cell = (side, kind, n, kids) => [h('td', { class: 'dn' + (kind === 'del' || kind === 'add' ? ' ' + kind : '') }, n < 0 ? '' : n + 1), h('td', { class: 'dc ' + side + (kind ? ' ' + kind : ''), 'data-s': kind === 'del' ? '−' : kind === 'add' ? '+' : null }, kids)];
+    if (related && marks) {
+      for (const [k, a, b] of ops) {
+        if (k === 'eq') tb.append(h('tr', null, cell('l', '', a, A[a]), cell('r', '', b, B[b])));
+        else if (k === 'chg') { const d = typeof wordDiff === 'function' ? wordDiff(A[a], B[b]) : [['del', A[a]], ['ins', B[b]]]; tb.append(h('tr', null, cell('l', 'del', a, d.filter(x => x[0] !== 'ins').map(x => x[0] === 'eq' ? x[1] : h('span', { class: 'dx' }, x[1]))), cell('r', 'add', b, d.filter(x => x[0] !== 'del').map(x => x[0] === 'eq' ? x[1] : h('span', { class: 'ix' }, x[1]))))); }
+        else if (k === 'del') tb.append(h('tr', null, cell('l', 'del', a, A[a]), cell('r', 'nil', -1, '')));
+        else tb.append(h('tr', null, cell('l', 'nil', -1, ''), cell('r', 'add', b, B[b])));
+      }
+    } else { const pa = s.prompt.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), pb = right.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean); for (let k = 0; k < Math.max(pa.length, pb.length); k++) tb.append(h('tr', null, cell('l', k < pa.length ? '' : 'nil', k < pa.length ? k : -1, pa[k] || ''), cell('r', k < pb.length ? '' : 'nil', k < pb.length ? k : -1, pb[k] || ''))); }
+    const words = x => (x.match(/\S+/g) || []).length;
+    body.replaceChildren(h('div', { class: 'tablewrap', style: 'max-height:62vh;overflow:auto' },
+      h('div', { class: 'dhead' }, related && marks ? h('span', { class: 'dstat' }, c.eq + ' sentences the same · ', h('span', { class: 'e' }, c.chg + ' reworded'), ' · ', h('span', { class: 'm' }, c.del + ' only on the left'), ' · ', h('span', { class: 'p' }, c.ins + ' only on the right')) : h('span', { class: 'dstat' }, related ? 'Shown paragraph by paragraph, without marks.' : 'These two share little wording, so they are shown paragraph by paragraph without marks.'), h('span', { class: 'grow' }), h('span', { class: 'count' }, words(s.prompt) + ' words | ' + words(right) + ' words')),
+      h('table', { class: 'dif split' }, h('colgroup', null, h('col', { class: 'cn' }), h('col'), h('col', { class: 'cn' }), h('col')), h('thead', null, h('tr', null, h('th', { colspan: 2 }, clip(name(), 60)), h('th', { colspan: 2 }, o[1]))), tb)));
+  };
+  const sel = h('select', { class: 'inp', style: 'min-width:min(24rem,80vw)', 'aria-label': 'What to compare with', onchange: e => { pick = e.target.value; draw(); } }, opts.map(o => h('option', { value: o[0] }, o[1]))); let close;
+  close = modal(h('div', null, h('h3', null, 'Compare this prompt side by side'), h('p', { class: 'hint' }, 'Left: the prompt of this submission. Right: your pick. Nothing here changes either text.'),
+    h('div', { class: 'row' }, h('label', { class: 'ilab' }, 'Compare with', sel), h('label', { class: 'ichk', style: 'padding:0' }, h('input', { type: 'checkbox', checked: true, onchange: e => { marks = e.target.checked; draw(); } }), h('span', null, 'Mark what differs')), h('span', { class: 'grow' }), h('button', { class: 'btn sm ghost', onclick: () => close() }, 'Close')), paste, body), { wide: true });
+  const box = document.querySelector('#modal .mbox'); if (box) box.style.maxWidth = '92rem'; draw();
+}
+
 /* ---------- step 1: plug in ---------- */
 function stepPlug(s) {
+  if (s.prompt.trim() && s.prompt0 == null) { s.prompt0 = s.prompt; save(); }
   const pf = pickFile('.txt,.md,.docx', async f => { s.prompt = (await fileText(f)).trim(); touch(s); render(); toast('Prompt loaded from ' + f.name + '.'); });
   const rf = pickFile('.csv,.tsv,.xlsx,.xls,.xlsm,.json,.txt,.md,.docx', async f => { const rows = await fileRows(f); if (!rows.length) { toast('No rubric rows were found in ' + f.name + '.'); return; } s.rows = rows; s.rubricFrom = f.name; touch(s); render(); toast(rows.length + ' rows read from ' + f.name + '.'); });
   const paste = h('textarea', { placeholder: 'Paste CSV, JSON, cells copied from a sheet, or one row per line.\nThe summary fits on 1 page. (2 pts)' });
@@ -242,7 +363,8 @@ function stepPlug(s) {
       h('div', { class: 'grid2' }, h('label', { class: 'ilab' }, 'Task title', h('input', { class: 'inp', type: 'text', value: s.title, placeholder: 'For example: Dog park staffing summary', oninput: e => { s.title = e.target.value; touch(s); } })), h('label', { class: 'ilab' }, 'Expert', h('input', { class: 'inp', type: 'text', value: s.expert, placeholder: 'Name of the expert', oninput: e => { s.expert = e.target.value; touch(s); } })))),
     h('div', { class: 'grid2' },
       h('section', { class: 'card' }, h('h2', null, 'Their prompt'), h('p', { class: 'hint' }, 'Paste the task text exactly as the expert wrote it, or load a .txt, .md or .docx file.'),
-        h('textarea', { class: 'big', placeholder: 'Paste the prompt here', oninput: e => { s.prompt = e.target.value; touch(s); renderSteps(); } }, s.prompt), h('div', { class: 'row' }, h('label', { class: 'btn sm ghost' }, 'Load from a file', pf), h('span', { class: 'hint' }, splitSents(s.prompt).length + ' sentences'))),
+        h('textarea', { class: 'big', placeholder: 'Paste the prompt here', oninput: e => { s.prompt = e.target.value; touch(s); renderSteps(); }, onchange: () => render() }, s.prompt), h('div', { class: 'row' }, h('label', { class: 'btn sm ghost' }, 'Load from a file', pf), h('button', { class: 'btn sm ghost', disabled: !s.prompt.trim(), onclick: () => comparePrompt(s) }, 'Compare side by side'), h('span', { class: 'hint' }, splitSents(s.prompt).length + ' sentences')),
+        s.prompt.trim() ? (() => { const ks = sentKeys(s.prompt), ss = splitSents(s.prompt), c = markCounts(s); return h('details', { open: IN.markOpen || null, ontoggle: e => { IN.markOpen = e.target.open; } }, h('summary', { style: 'cursor:pointer;font-weight:700;color:var(--accent-deep);margin-top:.6rem' }, 'Mark up sentences: highlight, strike through, comment, quarantine' + (c.any ? ' (' + c.any + ' marked)' : '')), markLegend(c), ss.map((x, i) => markRow(s, i, x, ks[i]))); })() : null),
       h('section', { class: 'card' }, h('h2', null, 'Their rubric', s.rows.length ? h('span', { class: 'stchip st-final' }, s.rows.length + ' rows') : null), h('p', { class: 'hint' }, 'Load a spreadsheet (CSV, Excel), JSON, Word or text file, or paste rows as CSV, JSON or plain lines. The page looks for the row text, type and points.'),
         paste, h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => { const rows = rowsFromText(paste.value); if (!rows.length) { toast('No rows were found in what you pasted.'); return; } s.rows = rows; s.rubricFrom = 'pasted text'; touch(s); render(); toast(rows.length + ' rows read.'); } }, s.rows.length ? 'Replace with pasted rows' : 'Use pasted rows'), h('label', { class: 'btn sm ghost' }, 'Load from a file', rf)),
         s.rows.length ? h('p', { class: 'hint' }, 'Loaded from ' + s.rubricFrom + '. First row: "' + clip(s.rows[0].text, 110) + '"') : null)),
@@ -253,12 +375,12 @@ function stepPlug(s) {
 /* ---------- step 2: the prompt on its own ---------- */
 function stepPrompt(s) {
   if (!s.prompt.trim()) return h('section', { class: 'card' }, h('h2', null, 'No prompt yet'), h('p', null, 'Add the prompt on the Plug in step first.'));
-  const f = promptFacts(s.prompt); const list = IN.only ? f.sents.filter(x => x.f.some(y => y[1])) : f.sents;
+  const f = promptFacts(s.prompt); const ks = sentKeys(s.prompt), mc = markCounts(s); const list = IN.only ? f.sents.filter(x => x.f.some(y => y[1]) || markOf(s, ks[x.i])) : f.sents;
   return [
     h('section', { class: 'card' }, h('h2', null, 'What the page measured'), h('p', { class: 'hint' }, 'Counts taken from the text itself. The labels are word matches, so read them as pointers to where to look.'),
       h('div', { class: 'itiles' }, tile(f.words, 'words'), tile(f.sents.length, 'sentences'), tile(f.asks, 'sentences that ask for something'), tile(f.inputs, 'sentences that mention an input'), tile(f.vague, 'with a vague word', f.vague > 0), tile(f.long, 'over 40 words', f.long > 0)),
-      h('div', { class: 'row' }, h('h3', { style: 'margin:0' }, 'Sentence by sentence'), h('span', { class: 'grow' }), h('label', { class: 'ichk', style: 'padding:0' }, h('input', { type: 'checkbox', checked: IN.only, onchange: e => { IN.only = e.target.checked; render(); } }), h('span', null, 'Only show flagged'))),
-      list.length ? list.map(x => h('div', { class: 'isent' }, h('span', { class: 'num' }, x.i + 1), x.t, ' ', x.f.map(y => h('span', { class: 'iflag' + (y[1] ? '' : ' info') }, y[0])))) : h('p', { class: 'empty' }, 'No sentence is flagged.')),
+      h('div', { class: 'row' }, h('h3', { style: 'margin:0' }, 'Sentence by sentence'), h('span', { class: 'grow' }), h('button', { class: 'btn sm ghost', onclick: () => comparePrompt(s) }, 'Compare side by side'), h('label', { class: 'ichk', style: 'padding:0' }, h('input', { type: 'checkbox', checked: IN.only, onchange: e => { IN.only = e.target.checked; render(); } }), h('span', null, 'Only show flagged'))),
+      markLegend(mc), list.length ? list.map(x => markRow(s, x.i, x.t, ks[x.i], x.f)) : h('p', { class: 'empty' }, 'No sentence is flagged or marked.')),
     h('div', { class: 'grid2' }, h('section', { class: 'card' }, h('h2', null, 'Your checklist'), h('p', { class: 'hint' }, 'Tick what holds. Anything left unticked is listed in the feedback for the expert.'), checklist(P_CHECKS, s.pChk, s)),
       h('section', { class: 'card' }, aiBlock('prompt', 'the prompt on its own'))),
     verdictCard(s, 'pVerdict', 'pNotes', 'prompt'),
@@ -271,10 +393,10 @@ function stepRubric(s) {
   if (!s.rows.length) return h('section', { class: 'card' }, h('h2', null, 'No rubric yet'), h('p', null, 'Add the rubric on the Plug in step first.'));
   const f = rubricFacts(s.rows), n = s.rows.length; const body = h('tbody');
   s.rows.forEach((r, i) => {
-    if (IN.only && !f.flags[i].length) return;
+    if (IN.only && !f.flags[i].length && !contraChips(s, 'R', i).length) return;
     body.append(h('tr', null, h('td', { class: 'num' }, i + 1),
-      h('td', null, h('textarea', { rows: 1, 'aria-label': 'Row ' + (i + 1) + ' text', onchange: e => { r.text = e.target.value.trim(); touch(s); render(); } }, r.text), f.flags[i].map(x => h('span', { class: 'iflag' }, x))),
-      h('td', null, h('input', { class: 'inp t', list: 'inTypes', value: r.type, 'aria-label': 'Type of row ' + (i + 1), onchange: e => { r.type = normType(e.target.value); touch(s); render(); } })),
+      h('td', null, h('textarea', { rows: 1, 'aria-label': 'Row ' + (i + 1) + ' text', onchange: e => { r.text = e.target.value.trim(); touch(s); render(); } }, r.text), f.flags[i].map(x => h('span', { class: 'iflag' }, x)), contraChips(s, 'R', i)),
+      h('td', null, h('input', { class: 'inp t' + (r.typeBy === 'claude' ? ' tby' : ''), list: 'inTypes', value: r.type, 'aria-label': 'Type of row ' + (i + 1) + (r.typeBy === 'claude' ? ', filled in by Claude' : ''), onchange: e => { r.type = normType(e.target.value); delete r.typeBy; delete r.typeWhy; touch(s); render(); } }), r.typeBy === 'claude' ? h('div', { class: 'tbyn', title: r.typeWhy || '' }, '\u2726 Claude', r.typeWhy ? h('span', null, ' \u00b7 ' + r.typeWhy) : null, ' ', h('button', { class: 'link', style: 'font-size:.76rem;padding:0', onclick: () => { delete r.typeBy; delete r.typeWhy; touch(s); render(); } }, 'Make it mine')) : null),
       h('td', null, h('input', { class: 'inp p', type: 'number', step: 'any', value: r.pts, 'aria-label': 'Points for row ' + (i + 1), onchange: e => { r.pts = normPts(e.target.value); touch(s); render(); } })),
       h('td', null, h('button', { class: 'icon', 'aria-label': 'Remove row ' + (i + 1), title: 'Remove row', onclick: () => { s.rows.splice(i, 1); touch(s); render(); } }, '×'))));
   });
@@ -284,7 +406,7 @@ function stepRubric(s) {
     h('section', { class: 'card' }, h('h2', null, 'What the page measured'), h('p', { class: 'hint' }, 'Each row is checked against the Rubric Garden house rules: one check per row, no judgement words, no scoring words, a type and points on every row, no near-repeats.'),
       h('div', { class: 'itiles' }, tile(n, 'rows'), tile(f.pts, 'points on the table'), tile(f.neg, 'negative rows'), tile(f.flagged, 'rows with a flag', f.flagged > 0)),
       h('div', { style: 'max-width:28rem' }, bar('Explicit', TCOL.Explicit), bar('Implicit', TCOL.Implicit), bar('Taste', TCOL.Taste), f.tc['No type'] ? bar('No type', '#9a8aa0') : null),
-      h('div', { class: 'row' }, h('h3', { style: 'margin:0' }, 'Row by row'), h('span', { class: 'hint' }, 'You can fix small things here. Bigger changes belong in your notes.'), h('span', { class: 'grow' }), h('label', { class: 'ichk', style: 'padding:0' }, h('input', { type: 'checkbox', checked: IN.only, onchange: e => { IN.only = e.target.checked; render(); } }), h('span', null, 'Only show flagged'))),
+      h('div', { class: 'row' }, h('h3', { style: 'margin:0' }, 'Row by row'), h('span', { class: 'hint' }, 'You can fix small things here. Bigger changes belong in your notes.' + (s.rows.some(r => r.typeBy === 'claude') ? ' ' + s.rows.filter(r => r.typeBy === 'claude').length + ' types were filled in by Claude (dashed lilac). Change one, or press Make it mine, and it becomes yours.' : '')), h('span', { class: 'grow' }), h('label', { class: 'ichk', style: 'padding:0' }, h('input', { type: 'checkbox', checked: IN.only, onchange: e => { IN.only = e.target.checked; render(); } }), h('span', null, 'Only show flagged'))),
       h('div', { class: 'itw' }, h('table', null, h('thead', null, h('tr', null, h('th', null, '#'), h('th', null, 'Row'), h('th', null, 'Type'), h('th', null, 'Pts'), h('th', null, h('span', { class: 'sr' }, 'Remove')))), body), body.firstChild ? null : h('p', { class: 'empty', style: 'padding:0 1rem' }, 'No row is flagged.'))),
     h('div', { class: 'grid2' }, h('section', { class: 'card' }, h('h2', null, 'Your checklist'), h('p', { class: 'hint' }, 'Tick what holds. Anything left unticked is listed in the feedback for the expert.'), checklist(R_CHECKS, s.rChk, s)),
       h('section', { class: 'card' }, aiBlock('rubric', 'the rows against the house rules'))),
@@ -298,6 +420,7 @@ function stepFit(s) {
   if (!s.prompt.trim() || !s.rows.length) return h('section', { class: 'card' }, h('h2', null, 'Needs both parts'), h('p', null, 'This step compares the prompt with the rubric, so it needs both. Add the missing part on the Plug in step.'));
   const f = fitFacts(s);
   return [
+    contraCard(s),
     h('section', { class: 'card' }, h('h2', null, 'How the rubric sits on the prompt'), h('p', { class: 'hint' }, 'Each row is matched to the sentence it shares the most words with. That is a guess from wording, so a row can be matched wrongly or not at all. Use it to spot likely gaps, then check them yourself.'),
       h('div', { class: 'itiles' }, tile(f.covered + ' of ' + f.sents.length, 'sentences with a matching row'), tile(f.bare.length, 'asks with no matching row', f.bare.length > 0), tile(f.loose.length, 'rows that match no sentence', f.loose.length > 0)),
       h('h3', null, 'Sentence by sentence'),
@@ -317,7 +440,10 @@ function feedback(s) {
     const pts = ais.flatMap(k => (s.ai[k] ? s.ai[k].list : [])); if (pts.length) { L.push('Points to look at:'); pts.forEach(x => L.push(' - ' + (x.row ? 'Row ' + x.row + ': ' : '') + x.issue + (x.fix ? ' Suggested: ' + x.fix : ''))); }
     L.push('');
   };
-  part('Prompt', s.pVerdict, s.pNotes, P_CHECKS, s.pChk, ['prompt']); part('Rubric', s.rVerdict, s.rNotes, R_CHECKS, s.rChk, ['rubric', 'fit']);
+  part('Prompt', s.pVerdict, s.pNotes, P_CHECKS, s.pChk, ['prompt']);
+  { const ks = sentKeys(s.prompt), ss = splitSents(s.prompt), ml = []; ss.forEach((x, i) => { const m = markOf(s, ks[i]); if (!m) return; const tags = [m.st ? 'struck through, suggest removing' : '', m.q ? 'quarantined, held out for now' : '', m.hl && !m.st && !m.q && !m.c ? 'highlighted' : ''].filter(Boolean).join('; '); ml.push(' - Sentence ' + (i + 1) + (tags ? ' (' + tags + ')' : '') + ': "' + clip(x, 160) + '"' + (m.c ? ' Comment: ' + m.c : '')); }); if (ml.length) { L.splice(L.length - 1, 0, 'Sentences marked in the prompt:', ...ml); } }
+  part('Rubric', s.rVerdict, s.rNotes, R_CHECKS, s.rChk, ['rubric', 'fit']);
+  { const C = contraNow(s); if (C.length) { L.push('Contradictions to resolve:'); C.forEach(c => L.push(' - ' + c.a.lab[0].toUpperCase() + c.a.lab.slice(1) + ' and ' + c.b.lab + ': ' + c.x.why + (c.x.fix ? ' ' + c.x.fix : ''))); L.push(''); } }
   if (s.rows.length) { const f = rubricFacts(s.rows); const fl = s.rows.map((r, i) => [i, f.flags[i]]).filter(x => x[1].length); if (fl.length) { L.push('Rows flagged by the house-rule checks:'); fl.slice(0, 60).forEach(([i, x]) => L.push(' - Row ' + (i + 1) + ': ' + x.join(', '))); if (fl.length > 60) L.push(' - and ' + (fl.length - 60) + ' more'); } }
   return L.join(NL).trim();
 }
@@ -333,7 +459,7 @@ const subName = s => (s.title || 'Expert submission') + (s.expert ? ' (' + s.exp
 function integrate(s, pid) {
   let p = pid === 'new' ? null : S.projects[pid];
   if (!p) { p = newProject(subName(s)); const from = P(); if (from && from.id !== 'example') { p.rules = from.rules; p.samples = from.samples; } S.projects[p.id] = p; S.order = [...S.order.filter(x => x !== 'example'), p.id, 'example']; }
-  const pr = s.prompt.trim();
+  const pr = (s.keepQ ? s.prompt : promptWithout(s)).trim();
   if (pr && !p.prompt.trim()) p.prompt = pr;
   else if (pr && p.prompt.trim() !== pr) { const src = { id: 'sx' + s.id, name: 'Expert prompt: ' + (s.title || s.expert || 'submission'), text: pr.slice(0, 80000) }; const i = p.sources.findIndex(x => x.id === src.id); if (i >= 0) p.sources.splice(i, 1, src); else p.sources.push(src); }
   const have = new Set(p.rows.map(r => r.text.trim().toLowerCase())); const now = Date.now(); let added = 0, c = (p.nchunk || 1) - 1, inC = p.rows.filter(r => (r.c || 0) === c).length;
@@ -365,6 +491,7 @@ function stepDecide(s) {
     h('section', { class: 'card' }, h('h2', null, 'Bring it into the big project', can ? null : h('span', { class: 'stchip st-rev' }, 'locked')),
       h('p', { class: 'hint' }, 'Rows are added to the project you pick and show up on its My rubric tab, marked as coming from this expert. Rows already in that project with the same wording are skipped. If the project has no prompt yet, this prompt becomes its prompt. Otherwise it is added as a second document you can click through on the Draft tab.'),
       h('div', { class: 'row' }, h('label', { class: 'ilab' }, 'Project', target), h('button', { class: 'btn', disabled: !can || !s.rows.length && !s.prompt.trim(), onclick: () => integrate(s, target.value) }, 'Add to this project'), h('button', { class: 'btn ghost', disabled: !can || !s.rows.length, onclick: () => toLibrary(s) }, 'Add the rubric to the Rubric library')),
+      markCounts(s).q ? h('div', { class: 'tip' }, markCounts(s).q + ' sentence' + (markCounts(s).q > 1 ? 's are' : ' is') + ' quarantined. ', h('label', { class: 'ichk', style: 'display:inline-flex;padding:0;vertical-align:middle' }, h('input', { type: 'checkbox', checked: !s.keepQ, onchange: e => { s.keepQ = !e.target.checked; touch(s); render(); } }), h('span', null, 'Leave quarantined sentences out of the prompt that goes into the project')), ' The submission keeps the full text either way.') : null,
       untyped ? h('div', { class: 'tip' }, untyped + ' row' + (untyped > 1 ? 's have' : ' has') + ' no valid type. Rubric Garden needs one on every row, so ' + (untyped > 1 ? 'they' : 'it') + ' will arrive as Explicit. Set the type on the Rubric step first if that is wrong.') : null,
       h('div', { class: 'row' }, h('button', { class: 'btn ghost', disabled: !can || !s.rows.length, onclick: () => saveFile(stem(s) + '-rubric.csv', '﻿' + rowsCsv(s, ',')) }, 'Rubric as CSV'), h('button', { class: 'btn ghost', disabled: !can || !s.rows.length, onclick: () => copy(rowsCsv(s, '\t'), 'Rows copied. Paste them into a sheet.') }, 'Copy rows'),
         ready ? null : h('label', { class: 'ichk', style: 'padding:0' }, h('input', { type: 'checkbox', checked: !!s.force, onchange: e => { s.force = e.target.checked; touch(s); render(); } }), h('span', null, 'Hand off anyway'))),
