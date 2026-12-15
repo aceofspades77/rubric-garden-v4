@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubric Garden v4: start here</title>
+<style>
+:root{--ink:#3a2a3d;--ink2:#6b5a6e;--line:#e7d3dc;--soft:#fff6f9;--accent:#b76e79;--deep:#8c3f4e;--im:#6f66d8;--im-bg:#eeecff;--ok:#14614a;--ok-bg:#d9f5e8;--butter:#fff3c4;--butter-ink:#6b4e00}
+*{box-sizing:border-box}
+body{margin:0;background:#fdf4f6;color:var(--ink);font:18px/1.55 "Segoe UI",Verdana,system-ui,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:1.5rem 1.2rem 4rem}
+h1{font-size:1.9rem;margin:.4rem 0 .2rem}
+h2{font-size:1.3rem;margin:0 0 .5rem}
+p{margin:.4rem 0}
+.lead{color:var(--ink2);max-width:46rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.1rem 1.3rem;margin:1rem 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.door{border-top:10px solid var(--im)}
+.door.b{border-top-color:var(--accent)}
+.tag{display:inline-block;font-weight:700;border-radius:99px;padding:.1rem .7rem;font-size:.9rem;background:var(--im-bg);color:#3b3399}
+.door.b .tag{background:#fbe3ea;color:var(--deep)}
+ol,ul{margin:.4rem 0;padding-left:1.4rem}
+li{margin:.35rem 0}
+b,strong{font-weight:700}
+.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:stretch;margin:.8rem 0}
+.box{border:2px solid var(--line);border-radius:14px;padding:.7rem .9rem;background:var(--soft)}
+.box.app{background:var(--im-bg);border-color:#cfcaf6}
+.box h3{margin:0 0 .3rem;font-size:1.05rem}
+.arrows{display:grid;align-content:center;gap:.9rem;font-weight:700;color:var(--ink2);text-align:center;font-size:.95rem}
+.arrows span{display:block;white-space:nowrap}
+.btn{display:inline-block;border-radius:99px;padding:.15rem .75rem;font-weight:700;font-size:.92rem;background:var(--accent);color:#fff;margin:.15rem .2rem .15rem 0}
+.btn.g{background:#fff;color:var(--deep);border:1px solid var(--line)}
+.tip{background:var(--butter);color:var(--butter-ink);border-radius:14px;padding:.6rem .9rem;margin:.7rem 0}
+.ok{background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:.6rem .9rem;margin:.7rem 0}
+table{border-collapse:collapse;width:100%;margin:.4rem 0}
+th,td{text-align:left;vertical-align:top;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+th{font-size:.95rem;color:var(--ink2)}
+code{background:#f6e9ee;border-radius:6px;padding:.05rem .35rem;font-size:.95em}
+.small{font-size:.92rem;color:var(--ink2)}
+@media (max-width:760px){.two,.flow{grid-template-columns:1fr}.arrows{grid-auto-flow:column;justify-content:center}}
+@media print{body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Rubric Garden v4: start here</h1>
+<p class="lead">Rubric Garden helps you draft a big grading rubric from a task prompt and its input files. This folder holds the whole tool in one file. It works with the Claude desktop app or the ChatGPT desktop app, whichever you have.</p>
+
+<section class="card">
+<h2>What is in this folder</h2>
+<table>
+<tr><th>File</th><th>What it is</th></tr>
+<tr><td><b>Rubric Garden.html</b></td><td>The tool. Double-click it. It opens in your web browser and needs no installing.</td></tr>
+<tr><td><b>Start here.html</b></td><td>This page.</td></tr>
+<tr><td><b>Third-party licenses.txt</b></td><td>The licenses of the open-source code and fonts that travel inside the tool.</td></tr>
+</table>
+</section>
+
+<div class="two">
+<section class="card door">
+<span class="tag">Door A</span>
+<h2>With your desktop AI app</h2>
+<p>For everyone. The tool runs in your browser. Your own AI app does the thinking.</p>
+<ol>
+<li>Double-click <b>Rubric Garden.html</b>.</li>
+<li>On the <b>Set up</b> tab, pick <b>Claude desktop app</b> or <b>ChatGPT desktop app</b>.</li>
+<li>Press <b>Test: open Claude</b> (or ChatGPT). A new chat should open in the app.</li>
+<li>Click <b>New project</b> and name it after your task.</li>
+<li>Work the tabs in order: <b>1 Load</b>, <b>2 Draft</b>, <b>3 My rubric</b>.</li>
+</ol>
+</section>
+<section class="card door b">
+<span class="tag">Door B</span>
+<h2>Inside Claude</h2>
+<p>Automatic. The same tool as a page inside Claude: the ideas appear by themselves and the work is saved under the Claude sign-in.</p>
+<ol>
+<li>Ask the person who gave you this folder for the link to their Claude page.</li>
+<li>Open the link in Claude, on the web or in the desktop app.</li>
+</ol>
+<p class="small">On a shared Claude page, Claude answers for the owner of the page and for people in the same organization. Anyone else uses Door A.</p>
+</section>
+</div>
+
+<section class="card">
+<h2>How an AI step works on Door A</h2>
+<p>Whenever the tool needs the AI, one box opens. It is the same box for every AI step.</p>
+<div class="flow">
+<div class="box"><h3>Rubric Garden, in your browser</h3>
+<p>The box shows:</p>
+<p><span class="btn">Open in Claude</span><span class="btn g">Open in ChatGPT</span><span class="btn g">Copy the request</span></p>
+<p>and a place to paste the answer, with <span class="btn">Use the answer</span></p></div>
+<div class="arrows"><span>request &rarr;</span><span>&larr; answer</span></div>
+<div class="box app"><h3>Claude or ChatGPT, desktop app</h3>
+<p>A new chat opens. You send the request. The app writes the answer.</p></div>
+</div>
+<ol>
+<li>Press <b>Open in Claude</b> or <b>Open in ChatGPT</b>. The request is copied and the app opens on a new chat.</li>
+<li>In the app: if the message box is empty, paste (Ctrl+V, or Cmd+V on a Mac). Then send it.</li>
+<li>When the answer is finished, copy all of it. Look for the copy button under the answer.</li>
+<li>Come back to the tool, paste the answer into the box and press <b>Use the answer</b>.</li>
+</ol>
+<div class="tip"><b>Short and long requests.</b> A short request arrives already typed into the new chat. Most requests are long, because they carry your prompt and notes on your files. Those wait on the clipboard, so you paste them.</div>
+<div class="tip"><b>If the answer cannot be read.</b> The box stays open and keeps your request and what you pasted. Ask the app to send only the JSON again, then paste the new answer.</div>
+</section>
+
+<section class="card">
+<h2>Good to know</h2>
+<ul>
+<li><b>Buttons say "Claude".</b> The tool was first built inside Claude and kept its wording. On Door A, "Claude" on a button means the AI app you picked.</li>
+<li><b>Your work is saved in this browser, on this computer.</b> Press <b>Download backup</b> on the My rubric tab now and then. <b>Open a backup</b> brings a project back, on any computer.</li>
+<li><b>Your files stay on your computer.</b> What goes to the AI app is text: the prompt plus a summary of each file (column names, counts, a few sample rows, document text). Pictures are not sent on Door A.</li>
+<li><b>Project rules.</b> Check them before sending task material to an AI app your project has not cleared.</li>
+<li><b>It works without the internet.</b> The tool carries its own code and fonts. Your AI app still needs the internet to answer.</li>
+<li><b>Nothing opened when you pressed Open?</b> The desktop app is not installed, or the browser asked "Open the app?" and the answer was Cancel. Press the button again, or use the links to claude.ai and chatgpt.com in the box.</li>
+<li><b>Browser.</b> Checked in Chrome. Edge uses the same engine. Other browsers were not checked.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>What is not in this package</h2>
+<ul>
+<li><b>No project material.</b> The only content is the made-up dog park example. There is no binder, no reference media, no saved task and no project list.</li>
+<li><b>No Sheet tab.</b> The link to Google Sheets runs on a Claude connection, so it lives only on a Claude page.</li>
+<li><b>No hourly rate in the timer.</b> The clock and the hourly flowers are there. The earnings line is not.</li>
+</ul>
+<p class="small">Rubric Garden v4, tool only. Built on 2026-12-15 from "Rubric Garden v4 final_working", version 1797045866-4007.</p>
+</section>
+</main>
+</body>
+</html>
