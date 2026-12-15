@@ -44,10 +44,10 @@ code{background:#f6e9ee;border-radius:6px;padding:.05rem .35rem;font-size:.95em}
 <body>
 <main>
 <h1>Rubric Garden v4: start here</h1>
-<p class="lead">Rubric Garden helps you draft a big grading rubric from a task prompt and its input files. This folder holds the whole tool in one file. It works with the Claude desktop app or the ChatGPT desktop app, whichever you have.</p>
+<p class="lead">Rubric Garden helps you draft a grading rubric from a task prompt and its input files. The tool runs in one browser file. You can copy a request into your approved AI app or use a desktop link.</p>
 
 <section class="card">
-<h2>What is in this folder</h2>
+<h2>Files needed to use the tool</h2>
 <table>
 <tr><th>File</th><th>What it is</th></tr>
 <tr><td><b>Rubric Garden.html</b></td><td>The tool. Double-click it. It opens in your web browser and needs no installing.</td></tr>
@@ -63,8 +63,8 @@ code{background:#f6e9ee;border-radius:6px;padding:.05rem .35rem;font-size:.95em}
 <p>For everyone. The tool runs in your browser. Your own AI app does the thinking.</p>
 <ol>
 <li>Double-click <b>Rubric Garden.html</b>.</li>
-<li>On the <b>Set up</b> tab, pick <b>Claude desktop app</b> or <b>ChatGPT desktop app</b>.</li>
-<li>Press <b>Test: open Claude</b> (or ChatGPT). A new chat should open in the app.</li>
+<li>On the <b>Set up</b> tab, choose Claude or Codex. The Codex button uses <code>codex://</code>. For ChatGPT, use the website link or copy the request into your preferred app.</li>
+<li>Use the test button with an empty chat to check which app your device opens before sharing work.</li>
 <li>Click <b>New project</b> and name it after your task.</li>
 <li>Work the tabs in order: <b>1 Load</b>, <b>2 Draft</b>, <b>3 My rubric</b>.</li>
 </ol>
@@ -87,33 +87,40 @@ code{background:#f6e9ee;border-radius:6px;padding:.05rem .35rem;font-size:.95em}
 <div class="flow">
 <div class="box"><h3>Rubric Garden, in your browser</h3>
 <p>The box shows:</p>
-<p><span class="btn">Open in Claude</span><span class="btn g">Open in ChatGPT</span><span class="btn g">Copy the request</span></p>
+<p><span class="btn">Open in Claude</span><span class="btn g">Open in Codex</span><span class="btn g">Copy the request</span></p>
 <p>and a place to paste the answer, with <span class="btn">Use the answer</span></p></div>
 <div class="arrows"><span>request &rarr;</span><span>&larr; answer</span></div>
-<div class="box app"><h3>Claude or ChatGPT, desktop app</h3>
-<p>A new chat opens. You send the request. The app writes the answer.</p></div>
+<div class="box app"><h3>Your chosen AI app</h3>
+<p>Check the destination and message before sending. Copy the answer back into the browser.</p></div>
 </div>
 <ol>
-<li>Press <b>Open in Claude</b> or <b>Open in ChatGPT</b>. The request is copied and the app opens on a new chat.</li>
-<li>In the app: if the message box is empty, paste (Ctrl+V, or Cmd+V on a Mac). Then send it.</li>
+<li>Read <b>See the request</b> first. Check the project, prompt, rules, sample rows and file excerpts. Then choose <b>Open in Claude</b>, <b>Open in Codex</b> or <b>Copy the request</b>.</li>
+<li>If the message box is empty, paste with Ctrl+V or Cmd+V. Verify the pasted text before sending.</li>
 <li>When the answer is finished, copy all of it. Look for the copy button under the answer.</li>
 <li>Come back to the tool, paste the answer into the box and press <b>Use the answer</b>.</li>
 </ol>
-<div class="tip"><b>Short and long requests.</b> A short request arrives already typed into the new chat. Most requests are long, because they carry your prompt and notes on your files. Those wait on the clipboard, so you paste them.</div>
-<div class="tip"><b>If the answer cannot be read.</b> The box stays open and keeps your request and what you pasted. Ask the app to send only the JSON again, then paste the new answer.</div>
+<div class="tip"><b>Clipboard and links.</b> A short request can travel in the desktop link. Longer requests need pasting. If copying fails, select and copy the preview manually. Check the text before you send anything.</div>
+<div class="tip"><b>Unreadable answers.</b> Draft keeps your paste open if any row is rejected. Correct the rejected lines or remove them and try again. Use one JSON object per line or a JSON array.</div>
 </section>
 
 <section class="card">
 <h2>Good to know</h2>
 <ul>
 <li><b>Buttons say "Claude".</b> The tool was first built inside Claude and kept its wording. On Door A, "Claude" on a button means the AI app you picked.</li>
-<li><b>Your work is saved in this browser, on this computer.</b> Press <b>Download backup</b> on the My rubric tab now and then. <b>Open a backup</b> brings a project back, on any computer.</li>
-<li><b>Your files stay on your computer.</b> What goes to the AI app is text: the prompt plus a summary of each file (column names, counts, a few sample rows, document text). Pictures are not sent on Door A.</li>
-<li><b>Project rules.</b> Check them before sending task material to an AI app your project has not cleared.</li>
+<li><b>Keep a separate backup.</b> Check the save indicator and use one tab. Choose <b>Download backup</b> on My rubric and verify the file in Downloads. <b>Open a backup</b> restores a separate project. A full local data download is a recovery snapshot, separate from a single-project backup.</li>
+<li><b>Review file contents.</b> Requests can include sample cells, column values, text, metadata and earlier notes. Check selected sheets and coverage limits. Re-add older workbooks and databases if their saved summaries contain sensitive details. Pictures require manual attachment on Door A.</li>
+<li><b>Project rules.</b> New projects carry forward house rules. Samples start empty. Enable sample rows only after reviewing them in House rules. When filling library types, confirm a prompt or leave it out.</li>
 <li><b>It works without the internet.</b> The tool carries its own code and fonts. Your AI app still needs the internet to answer.</li>
-<li><b>Nothing opened when you pressed Open?</b> The desktop app is not installed, or the browser asked "Open the app?" and the answer was Cancel. Press the button again, or use the links to claude.ai and chatgpt.com in the box.</li>
-<li><b>Browser.</b> Checked in Chrome. Edge uses the same engine. Other browsers were not checked.</li>
+<li><b>Nothing opened?</b> Use the links to claude.ai or chatgpt.com, or open your approved app yourself. Desktop link handling depends on your device.</li>
+<li><b>Browser storage warning?</b> Keep the tab open and download your edits before reloading. A stale tab cannot safely overwrite a different browser copy.</li>
 </ul>
+</section>
+
+<section class="card">
+<h2>Reviewing grades in Iteration Lab</h2>
+<p>Check each match before applying a report. <b>Replace all results</b> clears grades for omitted or unchecked rows. <b>Update selected rows</b> keeps the rest. Conflicting numbers, different wording and duplicate targets are skipped. Correct the source and import again, or edit individual results on the next step.</p>
+<p>Incomplete and mixed reports are provisional. A manually entered score stays separate. Re-import a complete report to verify results saved by an older version that may have combined reports.</p>
+<p><b>Cannot tell</b> means the evidence was insufficient. <b>Needs review</b> means the verdict was missing, invalid or duplicated. Neither counts as disagreement. Recheck older second opinions because the original verdict may no longer be available.</p>
 </section>
 
 <section class="card">
